@@ -58,15 +58,16 @@
 
     .surat-print-sheet {
         border: none !important;
-        padding: 0 !important;
+        padding: 1.4cm 1.8cm !important;
         margin: 0 !important;
         background: #ffffff !important;
         width: 100% !important;
+        box-sizing: border-box !important;
     }
 
     @page {
         size: A4 portrait;
-        margin: 1.5cm 1.5cm 1.5cm 1.5cm;
+        margin: 0;
     }
 
     @page landscape-cert {
