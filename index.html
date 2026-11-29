@@ -1197,56 +1197,56 @@
                 </div>
             </div>
 
-            <!-- SISI DEPAN (MUKA SERTIFIKAT - MENGGUNAKAN BACKGROUND RESMI cert-bg-front.png) -->
-            <div id="cert-view-front" class="certificate-print-sheet bg-white rounded-xl text-center relative overflow-hidden shadow-lg border border-slate-300 w-full aspect-[1.414/1] select-none">
+            <!-- SISI DEPAN (MUKA SERTIFIKAT - 100% IDENTIK DENGAN TEMPLATE cert-bg-front.png) -->
+            <div id="cert-view-front" class="certificate-print-sheet bg-white rounded-xl text-center relative overflow-hidden shadow-lg border border-slate-300 w-full aspect-[1024/651] select-none">
                 <!-- Background Template Asli (Wave, Siku Emas, Lambang Atas, Watermark, Stempel & TTD) -->
                 <img src="cert-bg-front.png" alt="Template Sertifikat Resmi Disnakertrans Sulsel" class="absolute inset-0 w-full h-full object-fill pointer-events-none z-0">
 
                 <!-- Konten Teks Sertifikat Presisi di Atas Background -->
-                <div class="relative z-10 w-full h-full">
-                    <!-- Kop & Isi Utama (Mulai tepat di bawah lambang atas) -->
-                    <div class="absolute inset-x-0 top-[13%] px-6 sm:px-14 flex flex-col items-center">
-                        <div class="text-[10px] sm:text-xs uppercase tracking-wider font-semibold text-slate-900 font-sans">
+                <div class="relative z-10 w-full h-full font-sans">
+                    <!-- Kop & Isi Utama (Tepat di bawah lambang atas di 13.5%) -->
+                    <div class="absolute inset-x-0 top-[13.5%] px-6 sm:px-14 flex flex-col items-center">
+                        <div class="text-[9px] sm:text-xs uppercase tracking-wider font-medium text-slate-900 leading-tight">
                             PEMERINTAH PROVINSI SULAWESI SELATAN
                         </div>
-                        <div class="text-xs sm:text-base font-black uppercase tracking-wide text-slate-950 font-sans">
+                        <div class="text-[11px] sm:text-[15px] font-black uppercase tracking-wide text-slate-950 leading-tight mt-0.5">
                             DINAS TENAGA KERJA DAN TRANSMIGRASI
                         </div>
 
-                        <div class="mt-1 sm:mt-2 mb-2 sm:mb-3">
-                            <h2 class="text-2xl sm:text-4xl font-bold tracking-widest uppercase font-seal leading-none" style="color: #B48324;">
+                        <div class="mt-1 sm:mt-1.5 mb-2 sm:mb-3">
+                            <h2 class="text-xl sm:text-[34px] font-bold tracking-wider uppercase font-seal leading-none" style="color: #B48324;">
                                 SERTIFIKAT
                             </h2>
-                            <p class="text-[10px] sm:text-xs text-slate-800 font-sans mt-1">Nomor : <span id="cert-number" class="font-medium">CERT/MAG/2026/00125</span> / Disnakertrans</p>
+                            <p class="text-[9px] sm:text-xs text-slate-900 mt-0.5">Nomor : <span id="cert-number" class="font-medium">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> / Disnakertrans</p>
                         </div>
 
-                        <p class="text-[10px] sm:text-xs text-slate-800 mb-0.5 font-sans">Diberikan Kepada:</p>
-                        <h3 id="cert-applicant-name" class="text-xl sm:text-3xl font-black text-slate-950 uppercase tracking-wide font-sans underline decoration-2 underline-offset-4">
+                        <p class="text-[9px] sm:text-xs text-slate-800 mt-1 sm:mt-2 mb-0.5">Diberikan Kepada:</p>
+                        <h3 id="cert-applicant-name" class="text-lg sm:text-[30px] font-black text-slate-950 uppercase tracking-wide underline decoration-2 underline-offset-4 leading-tight">
                             NURHAYANI
                         </h3>
-                        <p id="cert-institution" class="text-[10px] sm:text-xs font-bold text-slate-900 uppercase tracking-wider mt-1 mb-2.5 sm:mb-4 font-sans">
+                        <p id="cert-institution" class="text-[9px] sm:text-xs font-bold text-slate-900 uppercase tracking-wider mt-1.5 mb-2 sm:mb-4">
                             UNIVERSITAS HASANUDDIN
                         </p>
 
-                        <p class="text-[10px] sm:text-[13px] text-slate-900 max-w-2xl mx-auto leading-relaxed font-sans">
-                            Telah melaksanakan Magang pada <strong>DINAS TENAGA KERJA DAN TRANSMIGRASI</strong> Provinsi Sulawesi Selatan <span id="cert-date-range">pada 26 Agustus 2026 sampai dengan 27 Oktober 2026</span> dengan hasil <strong id="cert-predicate" class="text-slate-950 uppercase font-black underline underline-offset-2">SANGAT BAIK</strong>
+                        <p class="text-[9px] sm:text-[12.5px] text-slate-900 max-w-2xl mx-auto leading-relaxed">
+                            Telah melaksanakan Magang pada <strong>DINAS TENAGA KERJA DAN TRANSMIGRASI</strong> Provinsi Sulawesi Selatan <br class="hidden sm:inline"><span id="cert-date-range">pada 26 Agustus 2026 sampai dengan 27 Oktober 2026</span> dengan hasil <strong id="cert-predicate" class="text-slate-950 uppercase font-black underline underline-offset-2">SANGAT BAIK</strong>
                         </p>
                     </div>
 
-                    <!-- QR Code Verifikasi di Kiri Bawah -->
-                    <div class="absolute left-[7%] bottom-[11%] text-center">
-                        <div id="cert-front-qr" class="w-12 h-12 sm:w-16 sm:h-16 bg-white/95 border border-slate-300 p-0.5 rounded inline-block shadow-sm"></div>
+                    <!-- QR Code tersembunyi untuk kompatibilitas script agar desain muka tetap 100% bersih sesuai template -->
+                    <div id="cert-front-qr" class="hidden"></div>
+
+                    <!-- Bagian Atas Tanda Tangan (Tepat di atas Stempel & TTD pada Background) -->
+                    <div class="absolute left-[61.5%] top-[57.5%] text-left leading-tight">
+                        <p class="text-[8px] sm:text-xs text-slate-900">Makassar, 26 Oktober 2026</p>
+                        <p class="text-[8px] sm:text-xs font-bold uppercase tracking-wide text-slate-950 ml-3 sm:ml-6 mt-0.5">KEPALA DINAS,</p>
                     </div>
 
-                    <!-- Blok Tanda Tangan Kepala Dinas (Presisi di atas Stempel & TTD pada Background) -->
-                    <div class="absolute left-[60.5%] top-[58%] text-left font-sans">
-                        <p class="text-[9px] sm:text-xs text-slate-900">Makassar, 26 Oktober 2026</p>
-                        <p class="text-[9px] sm:text-xs font-bold uppercase tracking-wider text-slate-950">KEPALA DINAS,</p>
-                        <!-- Ruang kosong tepat di atas stempel & tanda tangan pada gambar background -->
-                        <div class="h-8 sm:h-12"></div>
-                        <p id="cert-head-officer" class="font-bold text-slate-950 text-[10px] sm:text-xs underline">Dr. Jayadi Nas, S.Sos, M.Si</p>
-                        <p id="cert-head-rank" class="text-[8px] sm:text-[11px] text-slate-900">Pangkat : Pembina Utama Muda</p>
-                        <p class="text-[8px] sm:text-[11px] text-slate-900">NIP. <span id="cert-head-nip">19710501 199803 1 004</span></p>
+                    <!-- Bagian Nama & NIP Kepala Dinas (Tepat di bawah coretan TTD) -->
+                    <div class="absolute left-[61.5%] top-[73.2%] text-left leading-tight">
+                        <p id="cert-head-officer" class="font-bold text-slate-950 text-[9px] sm:text-xs underline">Dr. Jayadi Nas, S.Sos, M.Si</p>
+                        <p id="cert-head-rank" class="text-[7.5px] sm:text-[10.5px] text-slate-900 mt-0.5">Pangkat : Pembina Utama Muda</p>
+                        <p class="text-[7.5px] sm:text-[10.5px] text-slate-900">NIP.<span id="cert-head-nip">19710501 199803 1 004</span></p>
                     </div>
                 </div>
             </div>
