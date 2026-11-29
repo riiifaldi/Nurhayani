@@ -1257,24 +1257,24 @@
                 <img src="cert-bg-front.png" alt="Template Transkrip Resmi Disnakertrans Sulsel" class="absolute inset-0 w-full h-full object-fill pointer-events-none z-0">
 
                 <div class="relative z-10 w-full h-full font-sans">
-                    <!-- Dense Table 5 Kriteria Penilaian Sesuai Lampiran Asli Pengguna -->
-                    <div class="absolute inset-x-0 top-[15.5%] px-8 sm:px-20">
-                        <table class="w-full text-left border border-slate-600 text-[9px] sm:text-xs bg-white/75">
+                    <!-- Kontainer Flow (Tabel + Kepala Sub Bagian) agar tidak pernah bertabrakan -->
+                    <div class="absolute inset-x-0 top-[12.5%] px-6 sm:px-16">
+                        <table class="w-full text-left border border-slate-600 text-[8.5px] sm:text-[11px] bg-white/75 leading-tight">
                             <thead>
                                 <tr class="bg-slate-100/85 text-slate-900 font-bold border-b border-slate-600 uppercase">
-                                    <th class="p-1.5 sm:p-2 border-r border-slate-600 w-8 sm:w-12 text-center">NO</th>
-                                    <th class="p-1.5 sm:p-2 border-r border-slate-600">KRITERIA PENILAIAN</th>
-                                    <th class="p-1.5 sm:p-2 border-r border-slate-600 w-14 sm:w-20 text-center">NILAI</th>
-                                    <th class="p-1.5 sm:p-2">KETERANGAN</th>
+                                    <th class="py-1 px-1.5 sm:py-1.5 sm:px-2.5 border-r border-slate-600 w-7 sm:w-10 text-center">NO</th>
+                                    <th class="py-1 px-1.5 sm:py-1.5 sm:px-2.5 border-r border-slate-600">KRITERIA PENILAIAN</th>
+                                    <th class="py-1 px-1.5 sm:py-1.5 sm:px-2.5 border-r border-slate-600 w-12 sm:w-16 text-center">NILAI</th>
+                                    <th class="py-1 px-1.5 sm:py-1.5 sm:px-2.5">KETERANGAN</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-600 font-medium text-slate-950">
                                 <tr>
-                                    <td class="p-1.5 sm:p-2 text-center border-r border-slate-600">1</td>
-                                    <td class="p-1.5 sm:p-2 border-r border-slate-600 font-bold">DISIPLIN</td>
-                                    <td id="eval-score-disiplin" class="p-1.5 sm:p-2 border-r border-slate-600 text-center font-bold">96</td>
-                                    <td class="p-1.5 sm:p-2 text-slate-900 text-[8.5px] sm:text-[11px] align-top" rowspan="5">
-                                        <div class="space-y-0.5 sm:space-y-1">
+                                    <td class="py-1 px-1.5 sm:py-1.5 sm:px-2.5 text-center border-r border-slate-600">1</td>
+                                    <td class="py-1 px-1.5 sm:py-1.5 sm:px-2.5 border-r border-slate-600 font-bold">DISIPLIN</td>
+                                    <td id="eval-score-disiplin" class="py-1 px-1.5 sm:py-1.5 sm:px-2.5 border-r border-slate-600 text-center font-bold">96</td>
+                                    <td class="py-1 px-2 sm:py-1.5 sm:px-3 text-slate-900 text-[8px] sm:text-[10.5px] align-top leading-snug" rowspan="5">
+                                        <div class="space-y-0.5">
                                             <p>90 - 100 = Sangat Baik</p>
                                             <p>75 - 89 &nbsp;= Baik</p>
                                             <p>60 - 74 &nbsp;= Cukup</p>
@@ -1283,47 +1283,48 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td class="p-1.5 sm:p-2 text-center border-r border-slate-600">2</td>
-                                    <td class="p-1.5 sm:p-2 border-r border-slate-600 font-bold">KERJASAMA</td>
-                                    <td id="eval-score-kerjasama" class="p-1.5 sm:p-2 border-r border-slate-600 text-center font-bold">98</td>
+                                    <td class="py-1 px-1.5 sm:py-1.5 sm:px-2.5 text-center border-r border-slate-600">2</td>
+                                    <td class="py-1 px-1.5 sm:py-1.5 sm:px-2.5 border-r border-slate-600 font-bold">KERJASAMA</td>
+                                    <td id="eval-score-kerjasama" class="py-1 px-1.5 sm:py-1.5 sm:px-2.5 border-r border-slate-600 text-center font-bold">98</td>
                                 </tr>
                                 <tr>
-                                    <td class="p-1.5 sm:p-2 text-center border-r border-slate-600">3</td>
-                                    <td class="p-1.5 sm:p-2 border-r border-slate-600 font-bold">INSIATIF</td>
-                                    <td id="eval-score-inisiatif" class="p-1.5 sm:p-2 border-r border-slate-600 text-center font-bold">95</td>
+                                    <td class="py-1 px-1.5 sm:py-1.5 sm:px-2.5 text-center border-r border-slate-600">3</td>
+                                    <td class="py-1 px-1.5 sm:py-1.5 sm:px-2.5 border-r border-slate-600 font-bold">INSIATIF</td>
+                                    <td id="eval-score-inisiatif" class="py-1 px-1.5 sm:py-1.5 sm:px-2.5 border-r border-slate-600 text-center font-bold">95</td>
                                 </tr>
                                 <tr>
-                                    <td class="p-1.5 sm:p-2 text-center border-r border-slate-600">4</td>
-                                    <td class="p-1.5 sm:p-2 border-r border-slate-600 font-bold">SIKAP</td>
-                                    <td id="eval-score-sikap" class="p-1.5 sm:p-2 border-r border-slate-600 text-center font-bold">95</td>
+                                    <td class="py-1 px-1.5 sm:py-1.5 sm:px-2.5 text-center border-r border-slate-600">4</td>
+                                    <td class="py-1 px-1.5 sm:py-1.5 sm:px-2.5 border-r border-slate-600 font-bold">SIKAP</td>
+                                    <td id="eval-score-sikap" class="py-1 px-1.5 sm:py-1.5 sm:px-2.5 border-r border-slate-600 text-center font-bold">95</td>
                                 </tr>
                                 <tr>
-                                    <td class="p-1.5 sm:p-2 text-center border-r border-slate-600">5</td>
-                                    <td class="p-1.5 sm:p-2 border-r border-slate-600 font-bold">TANGGUNG JAWAB</td>
-                                    <td id="eval-score-tanggungjawab" class="p-1.5 sm:p-2 border-r border-slate-600 text-center font-bold">98</td>
+                                    <td class="py-1 px-1.5 sm:py-1.5 sm:px-2.5 text-center border-r border-slate-600">5</td>
+                                    <td class="py-1 px-1.5 sm:py-1.5 sm:px-2.5 border-r border-slate-600 font-bold">TANGGUNG JAWAB</td>
+                                    <td id="eval-score-tanggungjawab" class="py-1 px-1.5 sm:py-1.5 sm:px-2.5 border-r border-slate-600 text-center font-bold">98</td>
                                 </tr>
                                 <tr class="bg-slate-50/85 font-bold border-t border-slate-600">
-                                    <td colspan="2" class="p-1.5 sm:p-2 text-right border-r border-slate-600 uppercase">RATA-RATA :</td>
-                                    <td id="eval-score-average" class="p-1.5 sm:p-2 text-center border-r border-slate-600 text-sulsel-navy font-black">96.4</td>
-                                    <td class="p-1.5 sm:p-2 text-slate-950 font-extrabold uppercase">HASIL: SANGAT BAIK</td>
+                                    <td colspan="2" class="py-1 px-1.5 sm:py-1.5 sm:px-2.5 text-right border-r border-slate-600 uppercase">RATA-RATA :</td>
+                                    <td id="eval-score-average" class="py-1 px-1.5 sm:py-1.5 sm:px-2.5 text-center border-r border-slate-600 text-sulsel-navy font-black">96.4</td>
+                                    <td class="py-1 px-2 sm:py-1.5 sm:px-3 text-slate-950 font-extrabold uppercase">HASIL: SANGAT BAIK</td>
                                 </tr>
                             </tbody>
                         </table>
+
+                        <!-- Makassar & Pembimbing Instansi dalam flow tepat di bawah tabel -->
+                        <div class="mt-2 sm:mt-2.5 ml-[58.5%] text-left leading-tight">
+                            <p class="text-[8px] sm:text-[11px] text-slate-900">Makassar, 26 Oktober 2026</p>
+                            <p class="text-[8px] sm:text-[11px] font-bold uppercase tracking-wide text-slate-950 mt-0.5">PEMBIMBING INSTANSI</p>
+                            <p id="eval-mentor-position" class="text-[7px] sm:text-[9.5px] text-slate-800 leading-snug mt-0.5">Kepala Sub Bagian Umum Dinas Tenaga Kerja dan Transmigrasi Provinsi Sulawesi Selatan</p>
+                        </div>
                     </div>
 
                     <div id="cert-back-qr" class="hidden"></div>
 
-                    <!-- Tanda Tangan Pembimbing Instansi -->
-                    <div class="absolute left-[56%] top-[55.5%] right-[6%] text-left leading-tight">
-                        <p class="text-[8px] sm:text-xs text-slate-900">Makassar, 26 Oktober 2026</p>
-                        <p class="text-[8px] sm:text-xs font-bold uppercase tracking-wide text-slate-950 mt-0.5">PEMBIMBING INSTANSI</p>
-                        <p id="eval-mentor-position" class="text-[7px] sm:text-[10px] text-slate-800 leading-tight mt-0.5">Kepala Sub Bagian Umum Dinas Tenaga Kerja dan Transmigrasi Provinsi Sulawesi Selatan</p>
-                    </div>
-
-                    <div class="absolute left-[56%] top-[74.5%] text-left leading-tight">
-                        <p id="eval-mentor-name" class="font-bold text-slate-950 text-[9px] sm:text-xs underline">SURIAMMA, SH, M. Si</p>
-                        <p id="eval-mentor-rank" class="text-[7.5px] sm:text-[10.5px] text-slate-900 mt-0.5">Pangkat : Pembina (IV/a)</p>
-                        <p class="text-[7.5px] sm:text-[10.5px] text-slate-900">NIP. <span id="eval-mentor-nip">19780712 200212 2 011</span></p>
+                    <!-- Nama & NIP Pembimbing Instansi (Di bawah coretan tanda tangan) -->
+                    <div class="absolute left-[57%] top-[76%] text-left leading-tight">
+                        <p id="eval-mentor-name" class="font-bold text-slate-950 text-[8.5px] sm:text-xs underline">SURIAMMA, SH, M. Si</p>
+                        <p id="eval-mentor-rank" class="text-[7px] sm:text-[10px] text-slate-900 mt-0.5">Pangkat : Pembina (IV/a)</p>
+                        <p class="text-[7px] sm:text-[10px] text-slate-900">NIP. <span id="eval-mentor-nip">19780712 200212 2 011</span></p>
                     </div>
                 </div>
             </div>
