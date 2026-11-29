@@ -58,7 +58,11 @@
         }
     </script>
     <style>
+        html { scroll-behavior: smooth; }
         body { font-family: 'Inter', sans-serif; }
+        button, a, input, select, textarea { touch-action: manipulation; }
+        button:not(:disabled) { transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease; }
+        button:not(:disabled):active { transform: scale(0.98); }
         h1, h2, h3, h4, .font-heading { font-family: 'Plus Jakarta Sans', sans-serif; }
         .font-seal { font-family: 'Cinzel', serif; }
         .tab-content { display: none; }
@@ -81,7 +85,7 @@
         .animate-logo-reveal { animation: logoReveal 0.6s ease-out forwards; }
     </style>
 </head>
-<body class="text-slate-900 bg-slate-50 min-h-screen flex flex-col justify-between antialiased">
+<body class="text-slate-900 bg-slate-50 min-h-screen flex flex-col justify-between antialiased overflow-x-hidden">
 
     <!-- 0. SPLASH / LOADING SCREEN AWAL (LOGO DISNAKER) -->
     <div id="splash-loading-screen" class="fixed inset-0 z-[70] bg-sulsel-navy text-white flex flex-col items-center justify-center p-6 transition-opacity duration-500 no-print">
@@ -117,8 +121,8 @@
     </div>
 
     <!-- 0B. HALAMAN LOGIN AWAL (LANGSUNG MUNCUL SETELAH LOADING SCREEN) -->
-    <div id="auth-gate-screen" class="fixed inset-0 z-[60] bg-slate-100 hidden flex items-center justify-center p-4 overflow-y-auto no-print">
-        <div class="bg-white rounded-3xl max-w-md w-full p-7 sm:p-9 shadow-xl border border-slate-200 animate-fade my-6">
+    <div id="auth-gate-screen" class="fixed inset-0 z-[60] bg-slate-100 hidden flex items-start justify-center p-3 sm:p-6 overflow-y-auto no-print">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-9 shadow-xl border border-slate-200 animate-fade my-auto">
             <!-- Header Logo -->
             <div class="flex items-center space-x-3 pb-5 border-b border-slate-200 mb-5">
                 <div class="w-11 h-11 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-center p-1.5 shrink-0">
@@ -1104,55 +1108,55 @@
     <!-- ===================================================================
          MODAL 1: PREVIEW SURAT BALASAN RESMI KEDINASAN (A4 STANDAR DINAS)
          =================================================================== -->
-    <div id="modal-surat-balasan" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
-        <div class="surat-modal-wrapper bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-10 shadow-2xl border border-slate-200 animate-fade my-8">
-            <div class="flex justify-between items-center pb-4 border-b border-slate-200 mb-6 no-print">
-                <span class="bg-blue-50 text-blue-900 border border-blue-200 text-xs font-bold px-3 py-1 rounded-full uppercase">Dokumen Resmi Kedinasan</span>
+    <div id="modal-surat-balasan" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-start justify-center p-2 sm:p-6 overflow-y-auto">
+        <div class="surat-modal-wrapper bg-white rounded-2xl sm:rounded-3xl max-w-3xl w-full p-4 sm:p-8 shadow-2xl border border-slate-200 animate-fade my-auto">
+            <div class="sticky top-0 bg-white/95 backdrop-blur z-10 flex justify-between items-center pb-3 pt-1 border-b border-slate-200 mb-4 sm:mb-6 no-print">
+                <span class="bg-blue-50 text-blue-900 border border-blue-200 text-[10px] sm:text-xs font-bold px-2.5 sm:px-3 py-1 rounded-full uppercase">Dokumen Resmi Kedinasan</span>
                 <div class="flex space-x-2">
-                    <button onclick="window.print()" class="bg-sulsel-navy hover:bg-sulsel-dark text-white font-bold px-4 py-2 rounded-xl text-xs transition flex items-center space-x-1.5 shadow">
+                    <button onclick="window.print()" class="bg-sulsel-navy hover:bg-sulsel-dark text-white font-bold px-3 sm:px-4 py-2 rounded-xl text-xs transition flex items-center space-x-1.5 shadow">
                         <i class="fa-solid fa-print"></i><span>Cetak Surat (PDF)</span>
                     </button>
-                    <button onclick="closeSuratModal()" class="text-slate-400 hover:text-slate-700 p-2"><i class="fa-solid fa-xmark text-lg"></i></button>
+                    <button onclick="closeSuratModal()" class="text-slate-400 hover:text-slate-700 p-2" aria-label="Tutup Surat"><i class="fa-solid fa-xmark text-lg"></i></button>
                 </div>
             </div>
 
             <!-- Lembar Surat Resmi Disnakertrans Sulsel (Standar Tata Naskah Dinas A4) -->
-            <div class="surat-print-sheet bg-white border border-slate-300 px-8 py-8 sm:px-12 sm:py-10 text-slate-950 text-[12.5px] leading-relaxed" style="font-family: 'Times New Roman', Times, serif;">
+            <div class="surat-print-sheet bg-white border border-slate-300 px-4 py-5 sm:px-10 sm:py-9 text-slate-950 text-[11.5px] sm:text-[12.5px] leading-relaxed" style="font-family: 'Times New Roman', Times, serif;">
                 <!-- Kop Surat Resmi -->
-                <div class="flex items-center gap-4 pb-3 border-b-[3px] border-slate-950 relative">
-                    <img src="logo-sulsel.png" alt="Lambang Provinsi Sulawesi Selatan" class="w-16 h-16 sm:w-20 sm:h-20 object-contain shrink-0">
-                    <div class="flex-1 text-center pr-2 sm:pr-6">
-                        <p class="text-[13px] sm:text-[14px] font-semibold uppercase tracking-wider text-slate-900 leading-tight">PEMERINTAH PROVINSI SULAWESI SELATAN</p>
-                        <h2 class="text-[16px] sm:text-[18.5px] font-bold uppercase tracking-wide text-slate-950 leading-tight mt-0.5">DINAS TENAGA KERJA DAN TRANSMIGRASI</h2>
-                        <p class="text-[10.5px] text-slate-800 mt-1 leading-snug">
+                <div class="flex items-center gap-3 sm:gap-4 pb-3 border-b-[3px] border-slate-950 relative">
+                    <img src="logo-sulsel.png" alt="Lambang Provinsi Sulawesi Selatan" class="w-12 h-12 sm:w-20 sm:h-20 object-contain shrink-0">
+                    <div class="flex-1 text-center pr-1 sm:pr-6">
+                        <p class="text-[11px] sm:text-[14px] font-semibold uppercase tracking-wider text-slate-900 leading-tight">PEMERINTAH PROVINSI SULAWESI SELATAN</p>
+                        <h2 class="text-[13px] sm:text-[18.5px] font-bold uppercase tracking-wide text-slate-950 leading-tight mt-0.5">DINAS TENAGA KERJA DAN TRANSMIGRASI</h2>
+                        <p class="text-[9.5px] sm:text-[10.5px] text-slate-800 mt-1 leading-snug">
                             Jalan Perintis Kemerdekaan Km. 12 No. 69 Tamalanrea, Makassar 90245<br>
                             Telepon: (0411) 511234 • Laman: disnakertrans.sulselprov.go.id • Pos-el: disnakertrans@sulselprov.go.id
                         </p>
                     </div>
                 </div>
-                <div class="border-b border-slate-950 mt-[2px] mb-5"></div>
+                <div class="border-b border-slate-950 mt-[2px] mb-4 sm:mb-5"></div>
 
                 <!-- Nomor, Sifat, Lampiran, Perihal & Tanggal -->
-                <div class="flex flex-col sm:flex-row justify-between items-start gap-2 mb-5">
-                    <table class="text-[12.5px] leading-snug">
+                <div class="flex flex-col sm:flex-row justify-between items-start gap-2 mb-4 sm:mb-5">
+                    <table class="text-[11.5px] sm:text-[12.5px] leading-snug">
                         <tbody>
                             <tr>
-                                <td class="pr-3 align-top w-20">Nomor</td>
+                                <td class="pr-2 sm:pr-3 align-top w-16 sm:w-20">Nomor</td>
                                 <td class="pr-2 align-top">:</td>
-                                <td class="font-semibold" id="letter-nomor-surat">560/124/DISNAKERTRANS/IX/2026</td>
+                                <td class="font-semibold break-all sm:break-normal" id="letter-nomor-surat">560/124/DISNAKERTRANS/IX/2026</td>
                             </tr>
                             <tr>
-                                <td class="pr-3 align-top">Sifat</td>
+                                <td class="pr-2 sm:pr-3 align-top">Sifat</td>
                                 <td class="pr-2 align-top">:</td>
                                 <td>Penting</td>
                             </tr>
                             <tr>
-                                <td class="pr-3 align-top">Lampiran</td>
+                                <td class="pr-2 sm:pr-3 align-top">Lampiran</td>
                                 <td class="pr-2 align-top">:</td>
                                 <td>1 (satu) Berkas</td>
                             </tr>
                             <tr>
-                                <td class="pr-3 align-top">Perihal</td>
+                                <td class="pr-2 sm:pr-3 align-top">Perihal</td>
                                 <td class="pr-2 align-top">:</td>
                                 <td class="font-bold underline" id="letter-perihal">Persetujuan Pelaksanaan Praktik Kerja Magang</td>
                             </tr>
@@ -1164,7 +1168,7 @@
                 </div>
 
                 <!-- Alamat Tujuan -->
-                <div class="mb-5 leading-snug">
+                <div class="mb-4 sm:mb-5 leading-snug">
                     <p>Yth. Pimpinan / Dekan Fakultas</p>
                     <p class="font-bold" id="letter-institution">Universitas Negeri Makassar</p>
                     <p>di -</p>
@@ -1173,16 +1177,16 @@
 
                 <!-- Isi Surat -->
                 <div class="space-y-3 text-justify">
-                    <p class="indent-8">
+                    <p class="indent-6 sm:indent-8">
                         Dengan hormat, menindaklanjuti surat permohonan izin pelaksanaan <span id="letter-jenis-kegiatan">Praktik Kerja Magang</span> dari instansi/perguruan tinggi Saudara, bersama ini kami sampaikan bahwa Dinas Tenaga Kerja dan Transmigrasi Provinsi Sulawesi Selatan pada prinsipnya <strong>MENYETUJUI</strong> permohonan tersebut dengan rincian data peserta sebagai berikut:
                     </p>
 
-                    <div class="pl-6 sm:pl-8 py-1">
-                        <table class="w-full text-[12.5px] leading-relaxed">
+                    <div class="pl-2 sm:pl-8 py-1">
+                        <table class="w-full text-[11.5px] sm:text-[12.5px] leading-relaxed">
                             <tbody>
                                 <tr>
-                                    <td class="w-40 align-top py-0.5">Nama Lengkap</td>
-                                    <td class="w-4 align-top py-0.5">:</td>
+                                    <td class="w-28 sm:w-40 align-top py-0.5">Nama Lengkap</td>
+                                    <td class="w-3 sm:w-4 align-top py-0.5">:</td>
                                     <td class="font-bold py-0.5" id="letter-applicant-name">Nurhayani</td>
                                 </tr>
                                 <tr>
@@ -1219,44 +1223,44 @@
                         </table>
                     </div>
 
-                    <p class="indent-8">
+                    <p class="indent-6 sm:indent-8">
                         Sehubungan dengan hal tersebut, peserta yang bersangkutan diwajibkan untuk memenuhi ketentuan sebagai berikut:
                     </p>
-                    <ol class="list-decimal pl-10 space-y-1">
+                    <ol class="list-decimal pl-6 sm:pl-10 space-y-1">
                         <li>Melapor kepada Sub Bagian Umum / Unit Penempatan pada hari pertama pelaksanaan dengan membawa surat pengantar asli dari instansi/perguruan tinggi;</li>
                         <li>Mematuhi tata tertib, jam kerja kedinasan, etika aparatur, serta menjaga kerahasiaan data dan informasi di lingkungan Dinas Tenaga Kerja dan Transmigrasi Provinsi Sulawesi Selatan;</li>
                         <li>Mengisi logbook kegiatan secara berkala dan menyerahkan laporan akhir sebagai syarat penerbitan sertifikat resmi.</li>
                     </ol>
 
-                    <p class="indent-8">
+                    <p class="indent-6 sm:indent-8">
                         Demikian surat balasan ini disampaikan untuk dipergunakan sebagaimana mestinya. Atas perhatian dan kerja sama yang baik, diucapkan terima kasih.
                     </p>
                 </div>
 
                 <!-- Kolom Tanda Tangan & QR Code Verifikasi Elektronik -->
-                <div class="flex justify-between items-end mt-8 pt-2 gap-6">
+                <div class="surat-ttd-row flex flex-col sm:flex-row justify-between items-start sm:items-end mt-6 sm:mt-8 pt-2 gap-5 sm:gap-6">
                     <div class="flex items-center gap-2.5 border border-slate-300 bg-slate-50/70 px-3 py-2 rounded max-w-[260px]">
-                        <div id="letter-qr-container" class="w-16 h-16 bg-white border border-slate-200 p-0.5 shrink-0"></div>
-                        <div class="text-[9.5px] leading-tight text-slate-700" style="font-family: 'Inter', sans-serif;">
+                        <div id="letter-qr-container" class="w-14 h-14 sm:w-16 sm:h-16 bg-white border border-slate-200 p-0.5 shrink-0"></div>
+                        <div class="text-[9px] sm:text-[9.5px] leading-tight text-slate-700" style="font-family: 'Inter', sans-serif;">
                             <p class="font-bold text-slate-900 uppercase">Verifikasi Elektronik</p>
-                            <p class="font-mono text-[9px] text-slate-600 mt-0.5">ID: <span id="letter-reg-no">MAG-2026-00125</span></p>
+                            <p class="font-mono text-[8.5px] sm:text-[9px] text-slate-600 mt-0.5">ID: <span id="letter-reg-no">MAG-2026-00125</span></p>
                             <p class="mt-0.5">Dokumen sah diterbitkan secara elektronik oleh Disnakertrans Prov. Sulsel.</p>
                         </div>
                     </div>
 
-                    <div class="text-left min-w-[230px] leading-snug">
+                    <div class="text-left min-w-[210px] sm:min-w-[230px] leading-snug">
                         <p>Kepala Dinas,</p>
-                        <div class="h-14 flex items-center">
+                        <div class="h-12 sm:h-14 flex items-center">
                             <span class="text-[10px] italic text-slate-500 border border-dashed border-slate-300 px-2 py-0.5 rounded">Ditandatangani Secara Elektronik</span>
                         </div>
                         <p class="font-bold underline text-slate-950">Dr. Jayadi Nas, S.Sos, M.Si</p>
-                        <p class="text-[11.5px] text-slate-800">Pembina Utama Muda (IV/c)</p>
-                        <p class="text-[11.5px] text-slate-800">NIP. 19710501 199803 1 004</p>
+                        <p class="text-[11px] sm:text-[11.5px] text-slate-800">Pembina Utama Muda (IV/c)</p>
+                        <p class="text-[11px] sm:text-[11.5px] text-slate-800">NIP. 19710501 199803 1 004</p>
                     </div>
                 </div>
 
                 <!-- Tembusan -->
-                <div class="mt-6 pt-3 border-t border-slate-200 text-[10.5px] text-slate-700 leading-snug">
+                <div class="mt-5 sm:mt-6 pt-3 border-t border-slate-200 text-[10px] sm:text-[10.5px] text-slate-700 leading-snug">
                     <p class="font-bold">Tembusan:</p>
                     <ol class="list-decimal pl-5">
                         <li>Sekretaris Dinas Tenaga Kerja dan Transmigrasi Provinsi Sulawesi Selatan;</li>
@@ -1272,8 +1276,8 @@
          MODAL 2: SERTIFIKAT DIGITAL 2 SISI & TRANSKRIP NILAI RESMI
          (Presisi Sesuai Gambar Unggahan Pengguna)
          =================================================================== -->
-    <div id="modal-sertifikat" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-10 shadow-2xl border border-slate-200 animate-fade my-6">
+    <div id="modal-sertifikat" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-start justify-center p-2 sm:p-6 overflow-y-auto">
+        <div class="bg-white rounded-2xl sm:rounded-3xl max-w-4xl w-full p-3 sm:p-10 shadow-2xl border border-slate-200 animate-fade my-auto">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-4 border-b border-slate-200 mb-6 gap-3 no-print">
                 <div class="flex items-center space-x-2">
                     <button id="btn-cert-side-front" onclick="switchCertView('front')" class="px-4 py-2 rounded-xl text-xs font-bold bg-sulsel-navy text-white shadow">
@@ -1428,8 +1432,8 @@
     <!-- ===================================================================
          MODAL 3: INPUT NILAI 5 KRITERIA & PENERBITAN SERTIFIKAT (ADMIN)
          =================================================================== -->
-    <div id="modal-input-penilaian" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 animate-fade">
+    <div id="modal-input-penilaian" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-start justify-center p-3 sm:p-6 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-8 shadow-2xl border border-slate-200 animate-fade my-auto">
             <div class="flex justify-between items-center pb-3 border-b border-slate-200 mb-4">
                 <h3 class="font-bold text-slate-900 text-base font-heading">Input Nilai 5 Kriteria Kinerja</h3>
                 <button onclick="closeEvaluationModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
@@ -1551,8 +1555,8 @@
     <!-- ===================================================================
          MODAL 6: SISTEM LOGIN TERPADU (PESERTA & ADMIN)
          =================================================================== -->
-    <div id="modal-login" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 animate-fade">
+    <div id="modal-login" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-start justify-center p-3 sm:p-6 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-8 shadow-2xl border border-slate-200 animate-fade my-auto">
             <div class="flex justify-between items-center pb-3 border-b border-slate-200 mb-5">
                 <div class="flex items-center space-x-2">
                     <i class="fa-solid fa-lock text-sulsel-navy text-lg"></i>
@@ -1667,8 +1671,8 @@
     <!-- ===================================================================
          MODAL 7: TAMBAH / EDIT UNIT & KUOTA (ADMIN ONLY)
          =================================================================== -->
-    <div id="modal-unit-form" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 animate-fade">
+    <div id="modal-unit-form" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-start justify-center p-3 sm:p-6 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-8 shadow-2xl border border-slate-200 animate-fade my-auto">
             <div class="flex justify-between items-center pb-3 border-b border-slate-200 mb-4">
                 <h3 id="unit-modal-title" class="font-bold text-slate-900 text-base font-heading">Tambah Unit / Bidang Magang</h3>
                 <button onclick="closeUnitModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>

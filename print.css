@@ -65,6 +65,12 @@
         box-sizing: border-box !important;
     }
 
+    .surat-ttd-row {
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        align-items: flex-end !important;
+    }
+
     @page {
         size: A4 portrait;
         margin: 0;
