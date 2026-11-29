@@ -262,7 +262,7 @@ CREATE POLICY "Public Read Feedbacks" ON public.feedbacks FOR SELECT USING (true
 
 -- 0. Akun Peserta Contoh (Nurhayani)
 INSERT INTO public.peserta_accounts (name, nim, institution, email, password) VALUES
-('Nurhayani', '123456789', 'Universitas Negeri Makassar', 'nurhayani@student.unm.ac.id', '123456789')
+('Nurhayani Isra', '123456789', 'Universitas Negeri Makassar', 'nurhayani@student.unm.ac.id', '123456789')
 ON CONFLICT (email) DO NOTHING;
 
 -- 1. Unit Kerja
@@ -284,7 +284,7 @@ INSERT INTO public.applications (
     'MAG-2026-00125',
     'magang',
     'b2a95574-8b01-4be3-b9dc-c3c2b0373803',
-    'Nurhayani',
+    'Nurhayani Isra',
     '123456789',
     'Universitas Negeri Makassar',
     'Fakultas Teknik',
@@ -302,7 +302,7 @@ INSERT INTO public.applications (
 
 -- 3. Timeline Pelacakan Nurhayani
 INSERT INTO public.application_timeline (application_id, title, description, actor, created_at) VALUES
-('c7d81234-9e12-4fe8-b5bc-a1d2e3f40001', 'Permohonan Masuk ke Sistem', 'Berkas formulir magang dan surat pengantar berhasil diunggah.', 'Nurhayani', '2026-09-01 08:30:00+08'),
+('c7d81234-9e12-4fe8-b5bc-a1d2e3f40001', 'Permohonan Masuk ke Sistem', 'Berkas formulir magang dan surat pengantar berhasil diunggah.', 'Nurhayani Isra', '2026-09-01 08:30:00+08'),
 ('c7d81234-9e12-4fe8-b5bc-a1d2e3f40001', 'Verifikasi Administrasi Berkas', 'Pemeriksaan berkas administrasi dan kelayakan kuota dinyatakan LENGKAP.', 'Staf TU Disnakertrans', '2026-09-01 11:15:00+08'),
 ('c7d81234-9e12-4fe8-b5bc-a1d2e3f40001', 'Disposisi Unit Penempatan Kerja', 'Diterima oleh Bidang Penempatan Tenaga Kerja untuk penugasan pembimbing.', 'Kepala Bidang Penempatan', '2026-09-02 09:00:00+08'),
 ('c7d81234-9e12-4fe8-b5bc-a1d2e3f40001', 'Permohonan Disetujui & Surat Diterbitkan', 'Surat Balasan Keterangan Magang Resmi No. 560/124/DISNAKERTRANS/IX/2026 telah terbit ber-QR Code.', 'Kepala Dinas', '2026-09-03 14:00:00+08');

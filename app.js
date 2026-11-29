@@ -16,7 +16,7 @@ const INITIAL_APPLICATIONS = [
         type: "magang",
         unit_id: "b2a95574-8b01-4be3-b9dc-c3c2b0373803",
         unit_name: "Bidang Penempatan Tenaga Kerja",
-        applicant_name: "Nurhayani",
+        applicant_name: "Nurhayani Isra",
         applicant_id_number: "123456789",
         institution: "Universitas Negeri Makassar",
         faculty: "Fakultas Teknik",
@@ -31,7 +31,7 @@ const INITIAL_APPLICATIONS = [
         surat_balasan_date: "2026-09-03",
         status: "selesai",
         timeline: [
-            { time: "2026-08-20 08:30 WITA", title: "Permohonan Masuk ke Sistem", note: "Berkas formulir magang dan surat pengantar kampus terunggah.", actor: "Nurhayani" },
+            { time: "2026-08-20 08:30 WITA", title: "Permohonan Masuk ke Sistem", note: "Berkas formulir magang dan surat pengantar kampus terunggah.", actor: "Nurhayani Isra" },
             { time: "2026-08-21 11:15 WITA", title: "Verifikasi Berkas Administrasi", note: "Pemeriksaan berkas administrasi dan kuota dinyatakan LENGKAP & VALID.", actor: "Staf TU Disnakertrans" },
             { time: "2026-08-22 09:00 WITA", title: "Disposisi Unit Kerja", note: "Diterima oleh Bidang Penempatan Tenaga Kerja untuk penugasan pembimbing.", actor: "Kepala Bidang Penempatan" },
             { time: "2026-08-23 14:00 WITA", title: "Surat Balasan Diterbitkan", note: "Surat Balasan No. 560/124/DISNAKERTRANS/IX/2026 diterbitkan.", actor: "Kepala Dinas" },
