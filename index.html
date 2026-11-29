@@ -1251,72 +1251,30 @@
                 </div>
             </div>
 
-            <!-- SISI BELAKANG (TRANSKRIP 5 KRITERIA PENILAIAN RESMI - 100% PRESISI) -->
-            <div id="cert-view-back" class="transcript-print-sheet hidden bg-white px-8 py-10 sm:px-14 sm:py-12 rounded-xl text-left relative overflow-hidden shadow-lg border border-slate-300" style="background-image: repeating-linear-gradient(135deg, rgba(148,163,184,0.06) 0px, rgba(148,163,184,0.06) 1px, transparent 1px, transparent 36px), repeating-linear-gradient(45deg, rgba(148,163,184,0.04) 0px, rgba(148,163,184,0.04) 1px, transparent 1px, transparent 36px);">
-                <!-- Ornamen Wave Navy & Emas Kiri Atas -->
-                <svg class="absolute top-0 left-0 w-52 sm:w-64 h-auto pointer-events-none select-none z-0" viewBox="0 0 400 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                        <linearGradient id="goldWaveBackTL" x1="0%" y1="0%" x2="100%" y2="0%">
-                            <stop offset="0%" stop-color="#B48324"/>
-                            <stop offset="50%" stop-color="#F6E27A"/>
-                            <stop offset="100%" stop-color="#C89B3C"/>
-                        </linearGradient>
-                    </defs>
-                    <path d="M0 0H360C280 70 160 120 0 185V0Z" fill="#0B2545"/>
-                    <path d="M0 0H310C235 60 130 105 0 155V0Z" fill="#133863"/>
-                    <path d="M0 175C155 112 275 64 352 0H372C290 72 165 125 0 193V175Z" fill="url(#goldWaveBackTL)"/>
-                    <path d="M0 78C90 48 165 24 218 0H235C180 28 100 54 0 90V78Z" fill="url(#goldWaveBackTL)"/>
-                </svg>
+            <!-- SISI BELAKANG (TRANSKRIP 5 KRITERIA PENILAIAN RESMI - MENGGUNAKAN BACKGROUND YANG SAMA) -->
+            <div id="cert-view-back" class="transcript-print-sheet hidden bg-white rounded-xl text-left relative overflow-hidden shadow-lg border border-slate-300 w-full aspect-[1024/651] select-none">
+                <!-- Background Template Yang Sama (cert-bg-front.png) -->
+                <img src="cert-bg-front.png" alt="Template Transkrip Resmi Disnakertrans Sulsel" class="absolute inset-0 w-full h-full object-fill pointer-events-none z-0">
 
-                <!-- Ornamen Wave Navy & Emas Kanan Bawah -->
-                <svg class="absolute bottom-0 right-0 w-52 sm:w-64 h-auto pointer-events-none select-none z-0 rotate-180" viewBox="0 0 400 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                        <linearGradient id="goldWaveBackBR" x1="0%" y1="0%" x2="100%" y2="0%">
-                            <stop offset="0%" stop-color="#B48324"/>
-                            <stop offset="50%" stop-color="#F6E27A"/>
-                            <stop offset="100%" stop-color="#C89B3C"/>
-                        </linearGradient>
-                    </defs>
-                    <path d="M0 0H360C280 70 160 120 0 185V0Z" fill="#0B2545"/>
-                    <path d="M0 0H310C235 60 130 105 0 155V0Z" fill="#133863"/>
-                    <path d="M0 175C155 112 275 64 352 0H372C290 72 165 125 0 193V175Z" fill="url(#goldWaveBackBR)"/>
-                    <path d="M0 78C90 48 165 24 218 0H235C180 28 100 54 0 90V78Z" fill="url(#goldWaveBackBR)"/>
-                </svg>
-
-                <!-- Garis Siku Emas Kanan Atas & Kiri Bawah -->
-                <div class="absolute top-4 right-4 w-24 h-24 pointer-events-none select-none z-0">
-                    <div class="absolute top-2.5 right-0 w-24 h-1 rounded-full" style="background: linear-gradient(90deg, #F6E27A, #B48324);"></div>
-                    <div class="absolute top-0 right-2.5 w-1 h-24 rounded-full" style="background: linear-gradient(180deg, #B48324, #F6E27A);"></div>
-                </div>
-                <div class="absolute bottom-4 left-4 w-24 h-24 pointer-events-none select-none z-0">
-                    <div class="absolute bottom-2.5 left-0 w-24 h-1 rounded-full" style="background: linear-gradient(90deg, #B48324, #F6E27A);"></div>
-                    <div class="absolute bottom-0 left-2.5 w-1 h-24 rounded-full" style="background: linear-gradient(180deg, #F6E27A, #B48324);"></div>
-                </div>
-
-                <!-- Watermark Besar Lambang Disnakertrans Sulsel -->
-                <div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0 opacity-[0.16]">
-                    <img src="logo-sulsel.png" alt="Watermark Disnakertrans Sulsel" class="w-72 h-72 object-contain mix-blend-multiply">
-                </div>
-
-                <div class="relative z-10 pt-10">
+                <div class="relative z-10 w-full h-full font-sans">
                     <!-- Dense Table 5 Kriteria Penilaian Sesuai Lampiran Asli Pengguna -->
-                    <div class="overflow-x-auto mb-6">
-                        <table class="w-full text-left border border-slate-500 text-xs bg-white/80">
+                    <div class="absolute inset-x-0 top-[15.5%] px-8 sm:px-20">
+                        <table class="w-full text-left border border-slate-600 text-[9px] sm:text-xs bg-white/75">
                             <thead>
-                                <tr class="bg-slate-100/90 text-slate-900 font-bold border-b border-slate-500 uppercase">
-                                    <th class="p-2.5 border-r border-slate-500 w-12 text-center">NO</th>
-                                    <th class="p-2.5 border-r border-slate-500">KRITERIA PENILAIAN</th>
-                                    <th class="p-2.5 border-r border-slate-500 w-24 text-center">NILAI</th>
-                                    <th class="p-2.5">KETERANGAN</th>
+                                <tr class="bg-slate-100/85 text-slate-900 font-bold border-b border-slate-600 uppercase">
+                                    <th class="p-1.5 sm:p-2 border-r border-slate-600 w-8 sm:w-12 text-center">NO</th>
+                                    <th class="p-1.5 sm:p-2 border-r border-slate-600">KRITERIA PENILAIAN</th>
+                                    <th class="p-1.5 sm:p-2 border-r border-slate-600 w-14 sm:w-20 text-center">NILAI</th>
+                                    <th class="p-1.5 sm:p-2">KETERANGAN</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-slate-500 font-medium text-slate-950">
+                            <tbody class="divide-y divide-slate-600 font-medium text-slate-950">
                                 <tr>
-                                    <td class="p-2.5 text-center border-r border-slate-500">1</td>
-                                    <td class="p-2.5 border-r border-slate-500 font-bold">DISIPLIN</td>
-                                    <td id="eval-score-disiplin" class="p-2.5 border-r border-slate-500 text-center font-bold text-sm">96</td>
-                                    <td class="p-3 text-slate-900 font-sans text-xs align-top" rowspan="5">
-                                        <div class="space-y-1">
+                                    <td class="p-1.5 sm:p-2 text-center border-r border-slate-600">1</td>
+                                    <td class="p-1.5 sm:p-2 border-r border-slate-600 font-bold">DISIPLIN</td>
+                                    <td id="eval-score-disiplin" class="p-1.5 sm:p-2 border-r border-slate-600 text-center font-bold">96</td>
+                                    <td class="p-1.5 sm:p-2 text-slate-900 text-[8.5px] sm:text-[11px] align-top" rowspan="5">
+                                        <div class="space-y-0.5 sm:space-y-1">
                                             <p>90 - 100 = Sangat Baik</p>
                                             <p>75 - 89 &nbsp;= Baik</p>
                                             <p>60 - 74 &nbsp;= Cukup</p>
@@ -1325,52 +1283,47 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td class="p-2.5 text-center border-r border-slate-500">2</td>
-                                    <td class="p-2.5 border-r border-slate-500 font-bold">KERJASAMA</td>
-                                    <td id="eval-score-kerjasama" class="p-2.5 border-r border-slate-500 text-center font-bold text-sm">98</td>
+                                    <td class="p-1.5 sm:p-2 text-center border-r border-slate-600">2</td>
+                                    <td class="p-1.5 sm:p-2 border-r border-slate-600 font-bold">KERJASAMA</td>
+                                    <td id="eval-score-kerjasama" class="p-1.5 sm:p-2 border-r border-slate-600 text-center font-bold">98</td>
                                 </tr>
                                 <tr>
-                                    <td class="p-2.5 text-center border-r border-slate-500">3</td>
-                                    <td class="p-2.5 border-r border-slate-500 font-bold">INSIATIF</td>
-                                    <td id="eval-score-inisiatif" class="p-2.5 border-r border-slate-500 text-center font-bold text-sm">95</td>
+                                    <td class="p-1.5 sm:p-2 text-center border-r border-slate-600">3</td>
+                                    <td class="p-1.5 sm:p-2 border-r border-slate-600 font-bold">INSIATIF</td>
+                                    <td id="eval-score-inisiatif" class="p-1.5 sm:p-2 border-r border-slate-600 text-center font-bold">95</td>
                                 </tr>
                                 <tr>
-                                    <td class="p-2.5 text-center border-r border-slate-500">4</td>
-                                    <td class="p-2.5 border-r border-slate-500 font-bold">SIKAP</td>
-                                    <td id="eval-score-sikap" class="p-2.5 border-r border-slate-500 text-center font-bold text-sm">95</td>
+                                    <td class="p-1.5 sm:p-2 text-center border-r border-slate-600">4</td>
+                                    <td class="p-1.5 sm:p-2 border-r border-slate-600 font-bold">SIKAP</td>
+                                    <td id="eval-score-sikap" class="p-1.5 sm:p-2 border-r border-slate-600 text-center font-bold">95</td>
                                 </tr>
                                 <tr>
-                                    <td class="p-2.5 text-center border-r border-slate-500">5</td>
-                                    <td class="p-2.5 border-r border-slate-500 font-bold">TANGGUNG JAWAB</td>
-                                    <td id="eval-score-tanggungjawab" class="p-2.5 border-r border-slate-500 text-center font-bold text-sm">98</td>
+                                    <td class="p-1.5 sm:p-2 text-center border-r border-slate-600">5</td>
+                                    <td class="p-1.5 sm:p-2 border-r border-slate-600 font-bold">TANGGUNG JAWAB</td>
+                                    <td id="eval-score-tanggungjawab" class="p-1.5 sm:p-2 border-r border-slate-600 text-center font-bold">98</td>
                                 </tr>
-                                <tr class="bg-slate-50/90 font-bold border-t border-slate-500">
-                                    <td colspan="2" class="p-2.5 text-right border-r border-slate-500 uppercase">RATA-RATA :</td>
-                                    <td id="eval-score-average" class="p-2.5 text-center border-r border-slate-500 text-sm text-sulsel-navy font-black">96.4</td>
-                                    <td class="p-2.5 text-slate-950 font-extrabold uppercase">HASIL: SANGAT BAIK</td>
+                                <tr class="bg-slate-50/85 font-bold border-t border-slate-600">
+                                    <td colspan="2" class="p-1.5 sm:p-2 text-right border-r border-slate-600 uppercase">RATA-RATA :</td>
+                                    <td id="eval-score-average" class="p-1.5 sm:p-2 text-center border-r border-slate-600 text-sulsel-navy font-black">96.4</td>
+                                    <td class="p-1.5 sm:p-2 text-slate-950 font-extrabold uppercase">HASIL: SANGAT BAIK</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
 
-                    <!-- Tanda Tangan Pembimbing Instansi + Stempel -->
-                    <div class="flex justify-between items-end pt-2 font-sans text-xs px-4">
-                        <div class="text-center pl-4">
-                            <div id="cert-back-qr" class="w-16 h-16 bg-white border border-slate-300 p-1 rounded inline-block shadow-sm"></div>
-                        </div>
-                        <div class="text-left sm:max-w-xs relative pr-4">
-                            <p class="text-slate-900">Makassar, 26 Oktober 2026</p>
-                            <p class="font-bold uppercase tracking-wider text-slate-950 mt-0.5">PEMBIMBING INSTANSI</p>
-                            <p id="eval-mentor-position" class="text-[11px] text-slate-800 leading-snug mt-0.5">Kepala Sub Bagian Umum Dinas Tenaga Kerja dan Transmigrasi Provinsi Sulawesi Selatan</p>
-                            <div class="relative h-14 my-1 flex items-center">
-                                <svg class="w-32 h-12 z-10 pointer-events-none select-none" viewBox="0 0 180 70" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M18 48C28 24 38 22 42 36C45 48 32 54 28 46C24 38 56 26 70 30C80 33 74 44 85 42C96 40 112 28 126 32C138 35 148 26 160 28" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/>
-                                </svg>
-                            </div>
-                            <p id="eval-mentor-name" class="font-bold text-slate-950 text-xs underline">SURIAMMA, SH, M. Si</p>
-                            <p id="eval-mentor-rank" class="text-[11px] text-slate-900">Pangkat : Pembina (IV/a)</p>
-                            <p class="text-[11px] text-slate-900">NIP. <span id="eval-mentor-nip">19780712 200212 2 011</span></p>
-                        </div>
+                    <div id="cert-back-qr" class="hidden"></div>
+
+                    <!-- Tanda Tangan Pembimbing Instansi -->
+                    <div class="absolute left-[56%] top-[55.5%] right-[6%] text-left leading-tight">
+                        <p class="text-[8px] sm:text-xs text-slate-900">Makassar, 26 Oktober 2026</p>
+                        <p class="text-[8px] sm:text-xs font-bold uppercase tracking-wide text-slate-950 mt-0.5">PEMBIMBING INSTANSI</p>
+                        <p id="eval-mentor-position" class="text-[7px] sm:text-[10px] text-slate-800 leading-tight mt-0.5">Kepala Sub Bagian Umum Dinas Tenaga Kerja dan Transmigrasi Provinsi Sulawesi Selatan</p>
+                    </div>
+
+                    <div class="absolute left-[56%] top-[74.5%] text-left leading-tight">
+                        <p id="eval-mentor-name" class="font-bold text-slate-950 text-[9px] sm:text-xs underline">SURIAMMA, SH, M. Si</p>
+                        <p id="eval-mentor-rank" class="text-[7.5px] sm:text-[10.5px] text-slate-900 mt-0.5">Pangkat : Pembina (IV/a)</p>
+                        <p class="text-[7.5px] sm:text-[10.5px] text-slate-900">NIP. <span id="eval-mentor-nip">19780712 200212 2 011</span></p>
                     </div>
                 </div>
             </div>
