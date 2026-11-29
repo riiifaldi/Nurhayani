@@ -742,9 +742,16 @@ function formatTanggalIndo(dateStr) {
     return dateStr;
 }
 
-function openSuratModal(regNo = 'MAG-2026-00125') {
-    const app = state.applications.find(a => a.registration_number === regNo) || state.applications[0];
+function openSuratModal(regNo) {
+    const app = (regNo ? state.applications.find(a => a.registration_number === regNo) : null)
+        || findCurrentPesertaApplication(false)
+        || state.applications[0];
     state.currentLetter = app;
+
+    const isOwnerPeserta = state.currentUser && state.currentUser.role === 'peserta' && app.email && state.currentUser.email && app.email.toLowerCase() === state.currentUser.email.toLowerCase();
+    const displayName = isOwnerPeserta ? (state.currentUser.name || app.applicant_name) : app.applicant_name;
+    const displayNim = isOwnerPeserta ? (state.currentUser.identifier || app.applicant_id_number) : app.applicant_id_number;
+    const displayInst = isOwnerPeserta ? (state.currentUser.institution || app.institution) : app.institution;
 
     const isRiset = app.type === 'penelitian';
     const perihalText = isRiset
@@ -763,11 +770,11 @@ function openSuratModal(regNo = 'MAG-2026-00125') {
     }
     document.getElementById('letter-perihal').innerText = perihalText;
     document.getElementById('letter-jenis-kegiatan').innerText = jenisText;
-    document.getElementById('letter-applicant-name').innerText = app.applicant_name;
-    document.getElementById('letter-applicant-nim').innerText = app.applicant_id_number;
+    document.getElementById('letter-applicant-name').innerText = displayName;
+    document.getElementById('letter-applicant-nim').innerText = displayNim;
     document.getElementById('letter-major').innerText = app.major || '-';
-    document.getElementById('letter-institution').innerText = app.institution;
-    document.getElementById('letter-institution-body').innerText = app.institution;
+    document.getElementById('letter-institution').innerText = displayInst;
+    document.getElementById('letter-institution-body').innerText = displayInst;
     document.getElementById('letter-unit-name').innerText = app.unit_name;
     document.getElementById('letter-tembusan-unit').innerText = app.unit_name;
     document.getElementById('letter-periode').innerText = `${formatTanggalIndo(app.start_date)} s.d. ${formatTanggalIndo(app.end_date)}`;
@@ -796,9 +803,15 @@ function closeSuratModal() {
 // ==============================================================================
 // 8. SERTIFIKAT DIGITAL 2 SISI & TRANSKRIP PENILAIAN RESMI
 // ==============================================================================
-function openCertificateModal(regNo = 'MAG-2026-00125') {
-    const app = state.applications.find(a => a.registration_number === regNo && a.certificate) || state.applications[0];
+function openCertificateModal(regNo) {
+    const app = (regNo ? state.applications.find(a => a.registration_number === regNo && a.certificate) : null)
+        || findCurrentPesertaApplication(true)
+        || state.applications[0];
     state.currentCert = app;
+
+    const isOwnerPeserta = state.currentUser && state.currentUser.role === 'peserta' && app.email && state.currentUser.email && app.email.toLowerCase() === state.currentUser.email.toLowerCase();
+    const displayName = isOwnerPeserta ? (state.currentUser.name || app.applicant_name) : app.applicant_name;
+    const displayInst = isOwnerPeserta ? (state.currentUser.institution || app.institution) : app.institution;
 
     const cert = app.certificate || {
         number: "CERT/MAG/2026/00125",
@@ -827,8 +840,8 @@ function openCertificateModal(regNo = 'MAG-2026-00125') {
 
     // Sisi Depan (Muka Sertifikat)
     document.getElementById('cert-number').innerText = cert.number;
-    document.getElementById('cert-applicant-name').innerText = app.applicant_name.toUpperCase();
-    document.getElementById('cert-institution').innerText = app.institution.toUpperCase();
+    document.getElementById('cert-applicant-name').innerText = displayName.toUpperCase();
+    document.getElementById('cert-institution').innerText = displayInst.toUpperCase();
     document.getElementById('cert-date-range').innerText = `pada ${formatTanggalIndo(app.start_date)} sampai dengan ${formatTanggalIndo(app.end_date)}`;
     document.getElementById('cert-predicate').innerText = ev.predicate;
     const certIssueDateEl = document.getElementById('cert-issue-date');
@@ -1790,29 +1803,40 @@ function renderPesertaDashboardHeader() {
     if (metaEl) metaEl.innerText = `NIM: ${state.currentUser.identifier} • ${state.currentUser.institution} • ${state.currentUser.major}`;
 }
 
+function findCurrentPesertaApplication(requireCert = false) {
+    if (!state.currentUser || state.currentUser.role !== 'peserta') return null;
+    const uEmail = (state.currentUser.email || '').trim().toLowerCase();
+    const uId = (state.currentUser.identifier || '').trim().toLowerCase();
+    const uName = (state.currentUser.name || '').trim().toLowerCase();
+
+    const pool = requireCert
+        ? state.applications.filter(a => !!a.certificate)
+        : state.applications;
+
+    let match = null;
+    if (uEmail) {
+        match = pool.find(a => (a.email || '').trim().toLowerCase() === uEmail);
+    }
+    if (!match && uName) {
+        match = pool.find(a => {
+            const aName = (a.applicant_name || '').trim().toLowerCase();
+            const aId = (a.applicant_id_number || '').trim().toLowerCase();
+            return aName === uName && (!uId || !aId || aId === uId);
+        });
+    }
+    return match;
+}
+
 function openMySurat() {
     if (!state.currentUser || state.currentUser.role !== 'peserta') {
         openSuratModal('MAG-2026-00125');
         return;
     }
-    const uEmail = (state.currentUser.email || '').toLowerCase();
-    const uId = (state.currentUser.identifier || '').toLowerCase();
-    const uName = (state.currentUser.name || '').toLowerCase();
-
-    const myApp = state.applications.find(a => {
-        const aEmail = (a.email || '').toLowerCase();
-        const aId = (a.applicant_id_number || '').toLowerCase();
-        const aName = (a.applicant_name || '').toLowerCase();
-        return (uEmail && aEmail && aEmail === uEmail) ||
-               (uId && aId && aId === uId) ||
-               (uName && aName && aName === uName);
-    });
-
+    const myApp = findCurrentPesertaApplication(false);
     if (!myApp) {
-        showAlert("Belum ada pengajuan magang atau riset atas nama akun Anda. Silakan ajukan permohonan terlebih dahulu melalui menu Layanan.", "Surat Balasan Belum Tersedia");
+        showAlert("Belum ada pengajuan magang atau riset atas nama akun Anda. Silakan ajukan permohonan terlebih dahulu melalui menu Magang / Penelitian.", "Surat Balasan Belum Tersedia");
         return;
     }
-
     openSuratModal(myApp.registration_number);
 }
 
@@ -1821,26 +1845,12 @@ function openMyCertificate() {
         openCertificateModal('MAG-2026-00125');
         return;
     }
-    const uEmail = (state.currentUser.email || '').toLowerCase();
-    const uId = (state.currentUser.identifier || '').toLowerCase();
-    const uName = (state.currentUser.name || '').toLowerCase();
-
-    const myCert = state.certificates.find(c => {
-        const app = state.applications.find(a => a.registration_number === c.registration_number);
-        const cEmail = (c.email || app?.email || '').toLowerCase();
-        const cId = (c.applicant_id_number || app?.applicant_id_number || '').toLowerCase();
-        const cName = (c.applicant_name || app?.applicant_name || '').toLowerCase();
-        return (uEmail && cEmail && cEmail === uEmail) ||
-               (uId && cId && cId === uId) ||
-               (uName && cName && cName === uName);
-    });
-
-    if (!myCert) {
+    const myApp = findCurrentPesertaApplication(true);
+    if (!myApp) {
         showAlert("Sertifikat Anda belum diterbitkan. Penilaian dan penerbitan sertifikat hanya dilakukan oleh Admin setelah masa magang/riset selesai.", "Sertifikat Belum Tersedia");
         return;
     }
-
-    openCertificateModal(myCert.registration_number);
+    openCertificateModal(myApp.registration_number);
 }
 
 // --- CRUD Unit / Bidang oleh Admin ---
