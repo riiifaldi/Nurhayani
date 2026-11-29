@@ -145,28 +145,84 @@
                 </button>
             </div>
 
-            <!-- Form Login Peserta (Email, NIM, Nama, Password) -->
-            <form id="gate-form-peserta" onsubmit="handleGatePesertaLogin(event)" class="space-y-3.5 text-xs">
-                <div>
-                    <label class="block font-bold text-slate-700 uppercase mb-1">Nama Lengkap *</label>
-                    <input type="text" id="gate-peserta-nama" required placeholder="Contoh: Nurhayani" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
+            <!-- Area Peserta (Login & Buat Akun) -->
+            <div id="gate-peserta-wrapper">
+                <!-- Sub-toggle Masuk / Buat Akun -->
+                <div class="flex items-center justify-between border-b border-slate-200 pb-2.5 mb-4 text-xs">
+                    <button type="button" id="gate-peserta-btn-login" onclick="switchGatePesertaMode('login')" class="font-bold text-blue-700 border-b-2 border-blue-700 pb-1 -mb-2.5 transition">Masuk Akun</button>
+                    <button type="button" id="gate-peserta-btn-register" onclick="switchGatePesertaMode('register')" class="font-semibold text-slate-500 hover:text-blue-700 pb-1 -mb-2.5 transition">+ Buat Akun Baru</button>
                 </div>
-                <div>
-                    <label class="block font-bold text-slate-700 uppercase mb-1">NIM / Nomor Induk *</label>
-                    <input type="text" id="gate-peserta-nim" required placeholder="Contoh: 123456789" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-700 uppercase mb-1">Email *</label>
-                    <input type="email" id="gate-peserta-email" required placeholder="nama@mahasiswa.ac.id" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-700 uppercase mb-1">Password *</label>
-                    <input type="password" id="gate-peserta-pass" required minlength="4" placeholder="Minimal 4 karakter" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
-                </div>
-                <button type="submit" class="w-full bg-sulsel-navy hover:bg-sulsel-dark text-white font-bold py-3 rounded-xl shadow transition mt-2">
-                    Masuk ke Portal Layanan
-                </button>
-            </form>
+
+                <!-- Form Login Peserta (Email, NIM, Nama, Password) -->
+                <form id="gate-form-peserta" onsubmit="handleGatePesertaLogin(event)" class="space-y-3 text-xs">
+                    <div>
+                        <label class="block font-bold text-slate-700 uppercase mb-1">Nama Lengkap *</label>
+                        <input type="text" id="gate-peserta-nama" required placeholder="Contoh: Nurhayani" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 uppercase mb-1">NIM / Nomor Induk *</label>
+                        <input type="text" id="gate-peserta-nim" required placeholder="Contoh: 123456789" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 uppercase mb-1">Email *</label>
+                        <input type="email" id="gate-peserta-email" required placeholder="nama@mahasiswa.ac.id" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 uppercase mb-1">Password *</label>
+                        <input type="password" id="gate-peserta-pass" required minlength="4" placeholder="Minimal 4 karakter" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
+                    </div>
+                    <button type="submit" class="w-full bg-sulsel-navy hover:bg-sulsel-dark text-white font-bold py-3 rounded-xl shadow transition mt-2">
+                        Masuk ke Portal Layanan
+                    </button>
+                    <p class="text-center text-[11px] text-slate-500 pt-1">
+                        Belum punya akun? <button type="button" onclick="switchGatePesertaMode('register')" class="text-blue-700 font-bold hover:underline">Buat Akun Peserta</button>
+                    </p>
+                </form>
+
+                <!-- Form Buat Akun Peserta -->
+                <form id="gate-form-peserta-register" onsubmit="handleGatePesertaRegister(event)" class="space-y-3 text-xs hidden">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-bold text-slate-700 uppercase mb-1">Nama Lengkap *</label>
+                            <input type="text" id="gate-reg-nama" required placeholder="Nama lengkap" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 uppercase mb-1">NIM / Nomor Induk *</label>
+                            <input type="text" id="gate-reg-nim" required placeholder="NIM" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-bold text-slate-700 uppercase mb-1">Universitas *</label>
+                            <input type="text" id="gate-reg-univ" required placeholder="Contoh: UNM / Unhas" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 uppercase mb-1">Program Studi *</label>
+                            <input type="text" id="gate-reg-prodi" required placeholder="Contoh: Informatika" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 uppercase mb-1">Email *</label>
+                        <input type="email" id="gate-reg-email" required placeholder="nama@mahasiswa.ac.id" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-bold text-slate-700 uppercase mb-1">Password *</label>
+                            <input type="password" id="gate-reg-pass" required minlength="4" placeholder="Min. 4 karakter" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 uppercase mb-1">Konfirmasi Password *</label>
+                            <input type="password" id="gate-reg-pass-confirm" required minlength="4" placeholder="Ulangi password" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-700 hover:bg-blue-600 text-white font-bold py-3 rounded-xl shadow transition mt-1">
+                        Buat Akun &amp; Masuk
+                    </button>
+                    <p class="text-center text-[11px] text-slate-500 pt-1">
+                        Sudah punya akun? <button type="button" onclick="switchGatePesertaMode('login')" class="text-blue-700 font-bold hover:underline">Masuk di sini</button>
+                    </p>
+                </form>
+            </div>
 
             <!-- Form Login Admin -->
             <form id="gate-form-admin" onsubmit="handleGateAdminLogin(event)" class="space-y-3.5 text-xs hidden">
@@ -1080,127 +1136,201 @@
                 </div>
             </div>
 
-            <!-- SISI DEPAN (MUKA SERTIFIKAT) -->
-            <div id="cert-view-front" class="certificate-print-sheet bg-white p-8 sm:p-12 border-4 border-double border-amber-600 rounded-3xl text-center relative overflow-hidden shadow-inner">
-                <!-- Lambang Sulsel Watermark Decor -->
-                <div class="text-xs uppercase tracking-widest font-black text-slate-700 font-sans">
-                    PEMERINTAH PROVINSI SULAWESI SELATAN
+            <!-- SISI DEPAN (MUKA SERTIFIKAT - DESAIN RESMI NAVY & GOLD) -->
+            <div id="cert-view-front" class="certificate-print-sheet bg-white px-8 py-10 sm:px-14 sm:py-12 rounded-2xl text-center relative overflow-hidden shadow-lg border border-slate-200">
+                <!-- Ornamen Wave Navy & Emas Kiri Atas -->
+                <svg class="absolute top-0 left-0 w-64 sm:w-80 h-auto pointer-events-none select-none z-0" viewBox="0 0 400 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="goldWaveFront" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#B48324"/>
+                            <stop offset="50%" stop-color="#F6E27A"/>
+                            <stop offset="100%" stop-color="#C89B3C"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M0 0H360C280 70 160 120 0 185V0Z" fill="#0B2545"/>
+                    <path d="M0 0H310C235 60 130 105 0 155V0Z" fill="#133863"/>
+                    <path d="M0 175C155 112 275 64 352 0H372C290 72 165 125 0 193V175Z" fill="url(#goldWaveFront)"/>
+                    <path d="M0 78C90 48 165 24 218 0H235C180 28 100 54 0 90V78Z" fill="url(#goldWaveFront)"/>
+                </svg>
+
+                <!-- Garis Siku Emas Kanan Atas -->
+                <div class="absolute top-5 right-5 w-28 h-28 pointer-events-none select-none z-0">
+                    <div class="absolute top-2.5 right-0 w-28 h-1 rounded-full" style="background: linear-gradient(90deg, #F6E27A, #B48324);"></div>
+                    <div class="absolute top-0 right-2.5 w-1 h-28 rounded-full" style="background: linear-gradient(180deg, #B48324, #F6E27A);"></div>
                 </div>
-                <div class="text-sm sm:text-base font-extrabold uppercase tracking-tight text-slate-900 font-sans mt-0.5">
-                    DINAS TENAGA KERJA DAN TRANSMIGRASI
+
+                <!-- Garis Siku Emas Kiri Bawah -->
+                <div class="absolute bottom-5 left-5 w-28 h-28 pointer-events-none select-none z-0">
+                    <div class="absolute bottom-2.5 left-0 w-28 h-1 rounded-full" style="background: linear-gradient(90deg, #B48324, #F6E27A);"></div>
+                    <div class="absolute bottom-0 left-2.5 w-1 h-28 rounded-full" style="background: linear-gradient(180deg, #F6E27A, #B48324);"></div>
                 </div>
 
-                <div class="my-6">
-                    <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-wider uppercase font-seal decoration-amber-500 underline underline-offset-8">
-                        SERTIFIKAT
-                    </h2>
-                    <p class="text-xs text-slate-600 font-mono mt-3">Nomor : <span id="cert-number">CERT/MAG/2026/00125</span> / Disnakertrans</p>
+                <!-- Watermark Lambang Sulsel (Pudar di Tengah) -->
+                <div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0 opacity-[0.09]">
+                    <svg class="w-64 h-64" viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M100 10L106 24L120 20L114 33L126 42L112 45L108 58L100 47L92 58L88 45L74 42L86 33L80 20L94 24L100 10Z" fill="#D4AF37"/>
+                        <path d="M55 45C35 75 30 120 50 155C62 175 80 185 95 190" stroke="#B48324" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M145 45C165 75 170 120 150 155C138 175 120 185 105 190" stroke="#15803D" stroke-width="6" stroke-linecap="round"/>
+                        <rect x="70" y="95" width="60" height="68" rx="8" stroke="#0F172A" stroke-width="4" fill="#E2E8F0"/>
+                        <path d="M100 55L105 90H95L100 55Z" fill="#475569"/>
+                        <path d="M45 180C75 195 125 195 155 180L148 202C120 212 80 212 52 202L45 180Z" fill="#DC2626"/>
+                    </svg>
                 </div>
 
-                <p class="text-xs uppercase tracking-wider text-slate-600 mb-2 font-sans font-semibold">Diberikan Kepada :</p>
-                <h3 id="cert-applicant-name" class="text-2xl sm:text-3xl font-black text-sulsel-navy uppercase tracking-wide font-heading">
-                    NURHAYANI
-                </h3>
-                <p id="cert-institution" class="text-xs sm:text-sm font-bold text-slate-700 uppercase tracking-widest mt-1 mb-6">
-                    UNIVERSITAS NEGERI MAKASSAR
-                </p>
-
-                <p class="text-xs sm:text-sm text-slate-700 max-w-2xl mx-auto leading-relaxed font-sans mb-8">
-                    Telah melaksanakan Magang pada <strong>DINAS TENAGA KERJA DAN TRANSMIGRASI</strong> Provinsi Sulawesi Selatan <span id="cert-date-range">pada 26 Agustus 2026 sampai dengan 27 Oktober 2026</span> dengan hasil: <strong id="cert-predicate" class="text-amber-800 uppercase font-black text-base px-2 py-0.5 bg-amber-100 rounded">SANGAT BAIK</strong>
-                </p>
-
-                <!-- Footer Tanda Tangan & QR Code Muka -->
-                <div class="flex justify-between items-end pt-6 border-t border-amber-200 text-left font-sans text-xs">
-                    <div class="text-center">
-                        <div id="cert-front-qr" class="w-20 h-20 bg-white border border-slate-300 p-1 rounded inline-block shadow-sm"></div>
-                        <p class="text-[9px] text-slate-500 font-mono mt-1">Pindai untuk Verifikasi Keaslian</p>
+                <!-- Konten Utama Sertifikat -->
+                <div class="relative z-10 pt-4">
+                    <div class="text-xs sm:text-sm uppercase tracking-widest font-extrabold text-slate-900 font-sans">
+                        PEMERINTAH PROVINSI SULAWESI SELATAN
                     </div>
-                    <div class="text-right">
-                        <p>Makassar, 26 Oktober 2026</p>
-                        <p class="font-bold uppercase tracking-wider text-slate-900 mt-1">KEPALA DINAS,</p>
-                        <br><br><br>
-                        <p id="cert-head-officer" class="font-extrabold text-slate-900 text-sm underline">Dr. Jayadi Nas, S.Sos, M.Si</p>
-                        <p id="cert-head-rank" class="text-[11px] text-slate-600 font-medium">Pangkat : Pembina Utama Muda</p>
-                        <p class="text-[11px] text-slate-600 font-mono">NIP. <span id="cert-head-nip">19710501 199803 1 004</span></p>
+                    <div class="text-sm sm:text-base font-black uppercase tracking-wide text-sulsel-navy font-sans mt-0.5">
+                        DINAS TENAGA KERJA DAN TRANSMIGRASI
+                    </div>
+
+                    <div class="my-5">
+                        <h2 class="text-3xl sm:text-4xl font-extrabold text-sulsel-navy tracking-widest uppercase font-seal">
+                            SERTIFIKAT
+                        </h2>
+                        <div class="w-40 h-0.5 mx-auto mt-1.5" style="background: linear-gradient(90deg, transparent, #B48324, transparent);"></div>
+                        <p class="text-xs text-slate-700 font-mono mt-2.5">Nomor : <span id="cert-number" class="font-bold">CERT/MAG/2026/00125</span> / Disnakertrans</p>
+                    </div>
+
+                    <p class="text-xs uppercase tracking-wider text-slate-600 mb-1.5 font-sans font-semibold">Diberikan Kepada :</p>
+                    <h3 id="cert-applicant-name" class="text-2xl sm:text-3xl font-black text-sulsel-navy uppercase tracking-wide font-heading">
+                        NURHAYANI
+                    </h3>
+                    <p id="cert-institution" class="text-xs sm:text-sm font-bold text-slate-800 uppercase tracking-widest mt-1 mb-5">
+                        UNIVERSITAS HASANUDDIN
+                    </p>
+
+                    <p class="text-xs sm:text-sm text-slate-800 max-w-2xl mx-auto leading-relaxed font-sans mb-8">
+                        Telah melaksanakan Magang pada <strong>DINAS TENAGA KERJA DAN TRANSMIGRASI</strong> Provinsi Sulawesi Selatan <span id="cert-date-range">pada 26 Agustus 2026 sampai dengan 27 Oktober 2026</span> dengan hasil <strong id="cert-predicate" class="text-sulsel-navy uppercase font-black">SANGAT BAIK</strong>
+                    </p>
+
+                    <!-- Footer Tanda Tangan & QR Code Muka -->
+                    <div class="flex justify-between items-end pt-4 text-left font-sans text-xs px-2 sm:px-6">
+                        <div class="text-center">
+                            <div id="cert-front-qr" class="w-20 h-20 bg-white border border-slate-300 p-1 rounded inline-block shadow-sm"></div>
+                            <p class="text-[9px] text-slate-500 font-mono mt-1">Verifikasi QR Resmi</p>
+                        </div>
+                        <div class="text-left sm:min-w-[230px]">
+                            <p class="text-slate-800">Makassar, 26 Oktober 2026</p>
+                            <p class="font-bold uppercase tracking-wider text-slate-900 mt-0.5">KEPALA DINAS,</p>
+                            <br><br><br>
+                            <p id="cert-head-officer" class="font-extrabold text-slate-900 text-sm underline">Dr. Jayadi Nas, S.Sos, M.Si</p>
+                            <p id="cert-head-rank" class="text-[11px] text-slate-700 font-medium">Pangkat : Pembina Utama Muda</p>
+                            <p class="text-[11px] text-slate-700 font-mono">NIP.<span id="cert-head-nip">19710501 199803 1 004</span></p>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- SISI BELAKANG (TRANSKRIP 5 KRITERIA PENILAIAN RESMI) -->
-            <div id="cert-view-back" class="transcript-print-sheet hidden bg-white p-8 sm:p-12 border-2 border-sulsel-navy rounded-3xl text-left shadow-inner">
-                <div class="text-center pb-4 border-b border-slate-300 mb-6">
-                    <h3 class="font-extrabold text-sm uppercase tracking-wider text-slate-900 font-sans">DINAS TENAGA KERJA DAN TRANSMIGRASI PROVINSI SULAWESI SELATAN</h3>
-                    <h2 class="font-black text-base uppercase tracking-tight text-slate-900 font-heading">DAFTAR PENILAIAN HASIL PRAKTIK MAGANG</h2>
+            <!-- SISI BELAKANG (TRANSKRIP 5 KRITERIA PENILAIAN RESMI - NAVY & GOLD) -->
+            <div id="cert-view-back" class="transcript-print-sheet hidden bg-white px-8 py-10 sm:px-14 sm:py-12 rounded-2xl text-left relative overflow-hidden shadow-lg border border-slate-200">
+                <!-- Ornamen Wave Navy & Emas Kiri Atas -->
+                <svg class="absolute top-0 left-0 w-56 sm:w-72 h-auto pointer-events-none select-none z-0" viewBox="0 0 400 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="goldWaveBack" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#B48324"/>
+                            <stop offset="50%" stop-color="#F6E27A"/>
+                            <stop offset="100%" stop-color="#C89B3C"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M0 0H360C280 70 160 120 0 185V0Z" fill="#0B2545"/>
+                    <path d="M0 0H310C235 60 130 105 0 155V0Z" fill="#133863"/>
+                    <path d="M0 175C155 112 275 64 352 0H372C290 72 165 125 0 193V175Z" fill="url(#goldWaveBack)"/>
+                </svg>
+
+                <!-- Garis Siku Emas Kanan Atas & Kiri Bawah -->
+                <div class="absolute top-5 right-5 w-24 h-24 pointer-events-none select-none z-0">
+                    <div class="absolute top-2 right-0 w-24 h-1 rounded-full" style="background: linear-gradient(90deg, #F6E27A, #B48324);"></div>
+                    <div class="absolute top-0 right-2 w-1 h-24 rounded-full" style="background: linear-gradient(180deg, #B48324, #F6E27A);"></div>
+                </div>
+                <div class="absolute bottom-5 left-5 w-24 h-24 pointer-events-none select-none z-0">
+                    <div class="absolute bottom-2 left-0 w-24 h-1 rounded-full" style="background: linear-gradient(90deg, #B48324, #F6E27A);"></div>
+                    <div class="absolute bottom-0 left-2 w-1 h-24 rounded-full" style="background: linear-gradient(180deg, #F6E27A, #B48324);"></div>
                 </div>
 
-                <!-- Dense Table 5 Kriteria Penilaian Sesuai Lampiran Asli Pengguna -->
-                <div class="overflow-x-auto mb-6">
-                    <table class="w-full text-left border border-slate-300 text-xs">
-                        <thead>
-                            <tr class="bg-slate-100 text-slate-900 font-bold border-b border-slate-300 uppercase">
-                                <th class="p-3 border-r border-slate-300 w-12 text-center">NO</th>
-                                <th class="p-3 border-r border-slate-300">KRITERIA PENILAIAN</th>
-                                <th class="p-3 border-r border-slate-300 w-24 text-center">NILAI</th>
-                                <th class="p-3">KETERANGAN RENTANG NILAI</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-300 font-medium text-slate-800">
-                            <tr>
-                                <td class="p-3 text-center border-r border-slate-300">1</td>
-                                <td class="p-3 border-r border-slate-300 font-bold">DISIPLIN</td>
-                                <td id="eval-score-disiplin" class="p-3 border-r border-slate-300 text-center font-bold text-base">96</td>
-                                <td class="p-3 text-slate-600 font-sans text-[11px]" rowspan="5">
-                                    <div class="space-y-1">
-                                        <p><strong>90 - 100</strong> = Sangat Baik</p>
-                                        <p><strong>75 - 89</strong> = Baik</p>
-                                        <p><strong>60 - 74</strong> = Cukup</p>
-                                        <p><strong>&le; 59</strong> = Kurang</p>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="p-3 text-center border-r border-slate-300">2</td>
-                                <td class="p-3 border-r border-slate-300 font-bold">KERJASAMA</td>
-                                <td id="eval-score-kerjasama" class="p-3 border-r border-slate-300 text-center font-bold text-base">98</td>
-                            </tr>
-                            <tr>
-                                <td class="p-3 text-center border-r border-slate-300">3</td>
-                                <td class="p-3 border-r border-slate-300 font-bold">INSIATIF</td>
-                                <td id="eval-score-inisiatif" class="p-3 border-r border-slate-300 text-center font-bold text-base">95</td>
-                            </tr>
-                            <tr>
-                                <td class="p-3 text-center border-r border-slate-300">4</td>
-                                <td class="p-3 border-r border-slate-300 font-bold">SIKAP</td>
-                                <td id="eval-score-sikap" class="p-3 border-r border-slate-300 text-center font-bold text-base">95</td>
-                            </tr>
-                            <tr>
-                                <td class="p-3 text-center border-r border-slate-300">5</td>
-                                <td class="p-3 border-r border-slate-300 font-bold">TANGGUNG JAWAB</td>
-                                <td id="eval-score-tanggungjawab" class="p-3 border-r border-slate-300 text-center font-bold text-base">98</td>
-                            </tr>
-                            <tr class="bg-slate-50 font-bold border-t-2 border-slate-300">
-                                <td colspan="2" class="p-3 text-right border-r border-slate-300 uppercase">RATA-RATA KOMPETENSI :</td>
-                                <td id="eval-score-average" class="p-3 text-center border-r border-slate-300 text-base text-blue-900 font-black">96.4</td>
-                                <td class="p-3 text-emerald-800 font-extrabold uppercase">PREDIKAT: SANGAT BAIK</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <!-- Watermark Lambang Sulsel -->
+                <div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0 opacity-[0.07]">
+                    <svg class="w-60 h-60" viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M100 10L106 24L120 20L114 33L126 42L112 45L108 58L100 47L92 58L88 45L74 42L86 33L80 20L94 24L100 10Z" fill="#D4AF37"/>
+                        <path d="M55 45C35 75 30 120 50 155C62 175 80 185 95 190" stroke="#B48324" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M145 45C165 75 170 120 150 155C138 175 120 185 105 190" stroke="#15803D" stroke-width="6" stroke-linecap="round"/>
+                        <rect x="70" y="95" width="60" height="68" rx="8" stroke="#0F172A" stroke-width="4" fill="#E2E8F0"/>
+                        <path d="M45 180C75 195 125 195 155 180L148 202C120 212 80 212 52 202L45 180Z" fill="#DC2626"/>
+                    </svg>
                 </div>
 
-                <!-- Tanda Tangan Pembimbing Instansi Sesuai Lampiran Asli Pengguna -->
-                <div class="flex justify-between items-end pt-4 font-sans text-xs">
-                    <div class="text-center">
-                        <div id="cert-back-qr" class="w-16 h-16 bg-white border border-slate-300 p-1 rounded inline-block shadow-sm"></div>
-                        <p class="text-[9px] text-slate-500 font-mono mt-1">Transkrip Nilai Terverifikasi</p>
+                <div class="relative z-10 pt-8">
+                    <!-- Dense Table 5 Kriteria Penilaian Sesuai Lampiran Asli Pengguna -->
+                    <div class="overflow-x-auto mb-6">
+                        <table class="w-full text-left border border-slate-400 text-xs bg-white/85">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-900 font-bold border-b border-slate-400 uppercase">
+                                    <th class="p-3 border-r border-slate-400 w-12 text-center">NO</th>
+                                    <th class="p-3 border-r border-slate-400">KRITERIA PENILAIAN</th>
+                                    <th class="p-3 border-r border-slate-400 w-24 text-center">NILAI</th>
+                                    <th class="p-3">KETERANGAN</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-400 font-medium text-slate-900">
+                                <tr>
+                                    <td class="p-3 text-center border-r border-slate-400">1</td>
+                                    <td class="p-3 border-r border-slate-400 font-bold">DISIPLIN</td>
+                                    <td id="eval-score-disiplin" class="p-3 border-r border-slate-400 text-center font-bold text-sm">96</td>
+                                    <td class="p-3 text-slate-800 font-sans text-xs align-top" rowspan="5">
+                                        <div class="space-y-1.5">
+                                            <p><strong>90 - 100</strong> = Sangat Baik</p>
+                                            <p><strong>75 - 89</strong> = Baik</p>
+                                            <p><strong>60 - 74</strong> = Cukup</p>
+                                            <p><strong>&le; 59</strong> = Kurang</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 text-center border-r border-slate-400">2</td>
+                                    <td class="p-3 border-r border-slate-400 font-bold">KERJASAMA</td>
+                                    <td id="eval-score-kerjasama" class="p-3 border-r border-slate-400 text-center font-bold text-sm">98</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 text-center border-r border-slate-400">3</td>
+                                    <td class="p-3 border-r border-slate-400 font-bold">INSIATIF</td>
+                                    <td id="eval-score-inisiatif" class="p-3 border-r border-slate-400 text-center font-bold text-sm">95</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 text-center border-r border-slate-400">4</td>
+                                    <td class="p-3 border-r border-slate-400 font-bold">SIKAP</td>
+                                    <td id="eval-score-sikap" class="p-3 border-r border-slate-400 text-center font-bold text-sm">95</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 text-center border-r border-slate-400">5</td>
+                                    <td class="p-3 border-r border-slate-400 font-bold">TANGGUNG JAWAB</td>
+                                    <td id="eval-score-tanggungjawab" class="p-3 border-r border-slate-400 text-center font-bold text-sm">98</td>
+                                </tr>
+                                <tr class="bg-slate-50 font-bold border-t border-slate-400">
+                                    <td colspan="2" class="p-2.5 text-right border-r border-slate-400 uppercase">RATA-RATA :</td>
+                                    <td id="eval-score-average" class="p-2.5 text-center border-r border-slate-400 text-sm text-sulsel-navy font-black">96.4</td>
+                                    <td class="p-2.5 text-emerald-800 font-extrabold uppercase">HASIL: SANGAT BAIK</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
-                    <div class="text-right">
-                        <p>Makassar, 26 Oktober 2026</p>
-                        <p class="font-bold uppercase tracking-wider text-slate-900 mt-1">PEMBIMBING INSTANSI,</p>
-                        <p id="eval-mentor-position" class="text-[11px] text-slate-600 max-w-xs">Kepala Sub Bagian Umum Dinas Tenaga Kerja dan Transmigrasi Provinsi Sulawesi Selatan</p>
-                        <br><br>
-                        <p id="eval-mentor-name" class="font-extrabold text-slate-900 text-sm underline">SURIAMMA, SH, M.Si</p>
-                        <p id="eval-mentor-rank" class="text-[11px] text-slate-600">Pangkat : Pembina (IV/a)</p>
-                        <p class="text-[11px] text-slate-600 font-mono">NIP. <span id="eval-mentor-nip">19780712 200212 2 011</span></p>
+
+                    <!-- Tanda Tangan Pembimbing Instansi Sesuai Lampiran Asli Pengguna -->
+                    <div class="flex justify-between items-end pt-4 font-sans text-xs px-2">
+                        <div class="text-center">
+                            <div id="cert-back-qr" class="w-16 h-16 bg-white border border-slate-300 p-1 rounded inline-block shadow-sm"></div>
+                            <p class="text-[9px] text-slate-500 font-mono mt-1">Transkrip Terverifikasi</p>
+                        </div>
+                        <div class="text-left sm:max-w-xs">
+                            <p class="text-slate-800">Makassar, 26 Oktober 2026</p>
+                            <p class="font-bold uppercase tracking-wider text-slate-900 mt-0.5">PEMBIMBING INSTANSI</p>
+                            <p id="eval-mentor-position" class="text-[11px] text-slate-700 leading-snug mt-0.5">Kepala Sub Bagian Umum Dinas Tenaga Kerja dan Transmigrasi Provinsi Sulawesi Selatan</p>
+                            <br><br>
+                            <p id="eval-mentor-name" class="font-extrabold text-slate-900 text-sm underline">SURIAMMA, SH, M. Si</p>
+                            <p id="eval-mentor-rank" class="text-[11px] text-slate-700">Pangkat : Pembina (IV/a)</p>
+                            <p class="text-[11px] text-slate-700 font-mono">NIP. <span id="eval-mentor-nip">19780712 200212 2 011</span></p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1353,28 +1483,83 @@
                 </button>
             </div>
 
-            <!-- Form Login Peserta -->
-            <form id="form-login-peserta" onsubmit="handlePesertaLogin(event)" class="space-y-3.5 text-xs">
-                <div>
-                    <label class="block font-bold text-slate-700 uppercase mb-1">Nama Lengkap *</label>
-                    <input type="text" id="login-peserta-nama" required placeholder="Contoh: Nurhayani" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-900">
+            <!-- Wrapper Peserta (Login & Buat Akun di Modal) -->
+            <div id="modal-peserta-wrapper">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-2.5 mb-4 text-xs">
+                    <button type="button" id="modal-peserta-btn-login" onclick="switchModalPesertaMode('login')" class="font-bold text-blue-700 border-b-2 border-blue-700 pb-1 -mb-2.5 transition">Masuk Akun</button>
+                    <button type="button" id="modal-peserta-btn-register" onclick="switchModalPesertaMode('register')" class="font-semibold text-slate-500 hover:text-blue-700 pb-1 -mb-2.5 transition">+ Buat Akun Baru</button>
                 </div>
-                <div>
-                    <label class="block font-bold text-slate-700 uppercase mb-1">NIM / Nomor Induk *</label>
-                    <input type="text" id="login-peserta-id" required placeholder="Contoh: 123456789" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-900">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-700 uppercase mb-1">Email *</label>
-                    <input type="email" id="login-peserta-email" required placeholder="nama@mahasiswa.ac.id" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-900">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-700 uppercase mb-1">Password *</label>
-                    <input type="password" id="login-peserta-pass" required minlength="4" placeholder="Minimal 4 karakter" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-900">
-                </div>
-                <button type="submit" class="w-full bg-blue-700 hover:bg-blue-600 text-white font-bold py-3 rounded-xl shadow transition">
-                    Masuk sebagai Peserta
-                </button>
-            </form>
+
+                <!-- Form Login Peserta -->
+                <form id="form-login-peserta" onsubmit="handlePesertaLogin(event)" class="space-y-3 text-xs">
+                    <div>
+                        <label class="block font-bold text-slate-700 uppercase mb-1">Nama Lengkap *</label>
+                        <input type="text" id="login-peserta-nama" required placeholder="Contoh: Nurhayani" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-900">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 uppercase mb-1">NIM / Nomor Induk *</label>
+                        <input type="text" id="login-peserta-id" required placeholder="Contoh: 123456789" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-900">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 uppercase mb-1">Email *</label>
+                        <input type="email" id="login-peserta-email" required placeholder="nama@mahasiswa.ac.id" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-900">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 uppercase mb-1">Password *</label>
+                        <input type="password" id="login-peserta-pass" required minlength="4" placeholder="Minimal 4 karakter" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-900">
+                    </div>
+                    <button type="submit" class="w-full bg-blue-700 hover:bg-blue-600 text-white font-bold py-3 rounded-xl shadow transition">
+                        Masuk sebagai Peserta
+                    </button>
+                    <p class="text-center text-[11px] text-slate-500 pt-1">
+                        Belum punya akun? <button type="button" onclick="switchModalPesertaMode('register')" class="text-blue-700 font-bold hover:underline">Buat Akun Peserta</button>
+                    </p>
+                </form>
+
+                <!-- Form Buat Akun Peserta -->
+                <form id="form-register-peserta" onsubmit="handleModalPesertaRegister(event)" class="space-y-3 text-xs hidden">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-bold text-slate-700 uppercase mb-1">Nama Lengkap *</label>
+                            <input type="text" id="modal-reg-nama" required placeholder="Nama lengkap" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 uppercase mb-1">NIM / Nomor Induk *</label>
+                            <input type="text" id="modal-reg-nim" required placeholder="NIM" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-bold text-slate-700 uppercase mb-1">Universitas *</label>
+                            <input type="text" id="modal-reg-univ" required placeholder="Contoh: UNM / Unhas" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 uppercase mb-1">Program Studi *</label>
+                            <input type="text" id="modal-reg-prodi" required placeholder="Contoh: Informatika" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 uppercase mb-1">Email *</label>
+                        <input type="email" id="modal-reg-email" required placeholder="nama@mahasiswa.ac.id" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-bold text-slate-700 uppercase mb-1">Password *</label>
+                            <input type="password" id="modal-reg-pass" required minlength="4" placeholder="Min. 4 karakter" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 uppercase mb-1">Konfirmasi Password *</label>
+                            <input type="password" id="modal-reg-pass-confirm" required minlength="4" placeholder="Ulangi password" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-700 hover:bg-blue-600 text-white font-bold py-3 rounded-xl shadow transition">
+                        Buat Akun &amp; Masuk
+                    </button>
+                    <p class="text-center text-[11px] text-slate-500 pt-1">
+                        Sudah punya akun? <button type="button" onclick="switchModalPesertaMode('login')" class="text-blue-700 font-bold hover:underline">Masuk di sini</button>
+                    </p>
+                </form>
+            </div>
 
             <!-- Form Login Admin -->
             <form id="form-login-admin" onsubmit="handleAdminLogin(event)" class="space-y-4 text-xs hidden">

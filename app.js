@@ -127,6 +127,7 @@ class AppState {
         this.units = this.load('disnakertrans_units_v2', INITIAL_UNITS);
         this.applications = this.load('disnakertrans_apps', INITIAL_APPLICATIONS);
         this.logbooks = this.load('disnakertrans_logs', INITIAL_LOGBOOKS);
+        this.pesertaAccounts = this.load('disnakertrans_peserta_accounts', []);
         this.currentUser = this.load('disnakertrans_auth_user', null);
         this.currentCert = null;
         this.currentLetter = null;
@@ -147,6 +148,7 @@ class AppState {
             localStorage.setItem('disnakertrans_units_v2', JSON.stringify(this.units));
             localStorage.setItem('disnakertrans_apps', JSON.stringify(this.applications));
             localStorage.setItem('disnakertrans_logs', JSON.stringify(this.logbooks));
+            localStorage.setItem('disnakertrans_peserta_accounts', JSON.stringify(this.pesertaAccounts));
             if (this.currentUser) {
                 localStorage.setItem('disnakertrans_auth_user', JSON.stringify(this.currentUser));
             } else {
@@ -1207,20 +1209,151 @@ function initSplashAndAuthGate() {
 function switchGateRole(role) {
     const tabPeserta = document.getElementById('gate-tab-peserta');
     const tabAdmin = document.getElementById('gate-tab-admin');
-    const formPeserta = document.getElementById('gate-form-peserta');
+    const pesertaWrapper = document.getElementById('gate-peserta-wrapper');
     const formAdmin = document.getElementById('gate-form-admin');
 
     if (role === 'admin') {
         tabAdmin.className = "py-2.5 rounded-lg bg-white text-slate-900 shadow-sm transition";
         tabPeserta.className = "py-2.5 rounded-lg text-slate-600 hover:text-slate-900 transition";
         formAdmin.classList.remove('hidden');
-        formPeserta.classList.add('hidden');
+        pesertaWrapper.classList.add('hidden');
     } else {
         tabPeserta.className = "py-2.5 rounded-lg bg-white text-blue-700 shadow-sm transition";
         tabAdmin.className = "py-2.5 rounded-lg text-slate-600 hover:text-slate-900 transition";
-        formPeserta.classList.remove('hidden');
+        pesertaWrapper.classList.remove('hidden');
         formAdmin.classList.add('hidden');
     }
+}
+
+function switchGatePesertaMode(mode) {
+    const btnLogin = document.getElementById('gate-peserta-btn-login');
+    const btnReg = document.getElementById('gate-peserta-btn-register');
+    const formLogin = document.getElementById('gate-form-peserta');
+    const formReg = document.getElementById('gate-form-peserta-register');
+
+    if (mode === 'register') {
+        btnReg.className = "font-bold text-blue-700 border-b-2 border-blue-700 pb-1 -mb-2.5 transition";
+        btnLogin.className = "font-semibold text-slate-500 hover:text-blue-700 pb-1 -mb-2.5 transition";
+        formReg.classList.remove('hidden');
+        formLogin.classList.add('hidden');
+    } else {
+        btnLogin.className = "font-bold text-blue-700 border-b-2 border-blue-700 pb-1 -mb-2.5 transition";
+        btnReg.className = "font-semibold text-slate-500 hover:text-blue-700 pb-1 -mb-2.5 transition";
+        formLogin.classList.remove('hidden');
+        formReg.classList.add('hidden');
+    }
+}
+
+function switchModalPesertaMode(mode) {
+    const btnLogin = document.getElementById('modal-peserta-btn-login');
+    const btnReg = document.getElementById('modal-peserta-btn-register');
+    const formLogin = document.getElementById('form-login-peserta');
+    const formReg = document.getElementById('form-register-peserta');
+
+    if (mode === 'register') {
+        btnReg.className = "font-bold text-blue-700 border-b-2 border-blue-700 pb-1 -mb-2.5 transition";
+        btnLogin.className = "font-semibold text-slate-500 hover:text-blue-700 pb-1 -mb-2.5 transition";
+        formReg.classList.remove('hidden');
+        formLogin.classList.add('hidden');
+    } else {
+        btnLogin.className = "font-bold text-blue-700 border-b-2 border-blue-700 pb-1 -mb-2.5 transition";
+        btnReg.className = "font-semibold text-slate-500 hover:text-blue-700 pb-1 -mb-2.5 transition";
+        formLogin.classList.remove('hidden');
+        formReg.classList.add('hidden');
+    }
+}
+
+async function processPesertaRegister(nama, nim, univ, prodi, email, password, confirmPassword) {
+    if (password !== confirmPassword) {
+        showAlert("Konfirmasi password tidak cocok. Silakan periksa kembali.", "Password Tidak Cocok");
+        return false;
+    }
+
+    const exists = state.pesertaAccounts.find(acc =>
+        acc.email.toLowerCase() === email.toLowerCase() || acc.nim === nim
+    );
+    if (exists) {
+        showAlert("Email atau NIM ini sudah terdaftar. Silakan masuk menggunakan tab 'Masuk Akun'.", "Akun Sudah Ada");
+        return false;
+    }
+
+    if (state.supabase && email.includes('@')) {
+        try {
+            await state.supabase.auth.signUp({
+                email,
+                password,
+                options: { data: { full_name: nama, nim: nim, institution: univ, major: prodi, role: 'peserta' } }
+            });
+        } catch (err) {
+            console.warn("Supabase signUp fallback ke penyimpanan lokal:", err);
+        }
+    }
+
+    const newAccount = {
+        id: 'usr-' + Date.now(),
+        name: nama,
+        nim: nim,
+        institution: univ,
+        major: prodi,
+        email: email,
+        password: password,
+        created_at: new Date().toISOString()
+    };
+
+    state.pesertaAccounts.push(newAccount);
+    state.currentUser = {
+        role: 'peserta',
+        name: nama,
+        identifier: nim,
+        email: email,
+        regNo: '-',
+        institution: univ,
+        major: prodi,
+        status: 'terdaftar'
+    };
+    state.save();
+    updateAuthNavbarUI();
+    return true;
+}
+
+async function handleGatePesertaRegister(e) {
+    e.preventDefault();
+    const nama = document.getElementById('gate-reg-nama').value.trim();
+    const nim = document.getElementById('gate-reg-nim').value.trim();
+    const univ = document.getElementById('gate-reg-univ').value.trim();
+    const prodi = document.getElementById('gate-reg-prodi').value.trim();
+    const email = document.getElementById('gate-reg-email').value.trim();
+    const pass = document.getElementById('gate-reg-pass').value.trim();
+    const confirm = document.getElementById('gate-reg-pass-confirm').value.trim();
+
+    const ok = await processPesertaRegister(nama, nim, univ, prodi, email, pass, confirm);
+    if (!ok) return;
+
+    document.getElementById('auth-gate-screen').classList.add('hidden');
+    e.target.reset();
+    switchTab('beranda');
+    showAlert(`Selamat datang, ${nama}! Akun peserta Anda berhasil dibuat dan sudah masuk ke portal.`, "Akun Berhasil Dibuat");
+}
+
+async function handleModalPesertaRegister(e) {
+    e.preventDefault();
+    const nama = document.getElementById('modal-reg-nama').value.trim();
+    const nim = document.getElementById('modal-reg-nim').value.trim();
+    const univ = document.getElementById('modal-reg-univ').value.trim();
+    const prodi = document.getElementById('modal-reg-prodi').value.trim();
+    const email = document.getElementById('modal-reg-email').value.trim();
+    const pass = document.getElementById('modal-reg-pass').value.trim();
+    const confirm = document.getElementById('modal-reg-pass-confirm').value.trim();
+
+    const ok = await processPesertaRegister(nama, nim, univ, prodi, email, pass, confirm);
+    if (!ok) return;
+
+    closeLoginModal();
+    const authGate = document.getElementById('auth-gate-screen');
+    if (authGate) authGate.classList.add('hidden');
+    e.target.reset();
+    switchTab('dashboard-peserta');
+    showAlert(`Selamat datang, ${nama}! Akun peserta Anda berhasil dibuat.`, "Akun Berhasil Dibuat");
 }
 
 async function processPesertaAuth(nama, nim, email, password) {
@@ -1229,36 +1362,46 @@ async function processPesertaAuth(nama, nim, email, password) {
         return false;
     }
 
-    // Coba Supabase Auth jika terhubung (login atau daftar otomatis)
+    // 1. Cek di daftar akun peserta yang dibuat
+    const registeredAcc = state.pesertaAccounts.find(acc =>
+        (acc.email.toLowerCase() === email.toLowerCase() || acc.nim === nim) &&
+        acc.password === password
+    );
+
+    // 2. Cek Supabase Auth jika terhubung
+    let supabaseAuthed = false;
     if (state.supabase && email.includes('@')) {
         try {
-            const { error: signInErr } = await state.supabase.auth.signInWithPassword({ email, password });
-            if (signInErr) {
-                await state.supabase.auth.signUp({
-                    email,
-                    password,
-                    options: { data: { full_name: nama, nim: nim, role: 'peserta' } }
-                });
-            }
+            const { data, error } = await state.supabase.auth.signInWithPassword({ email, password });
+            if (!error && data?.user) supabaseAuthed = true;
         } catch (err) {
-            console.warn("Supabase auth peserta fallback ke sesi lokal:", err);
+            console.warn("Supabase auth peserta fallback:", err);
         }
     }
 
-    // Cocokkan dengan data pengajuan yang ada (jika tersedia)
+    // 3. Cocokkan dengan data pengajuan yang ada (contoh: Nurhayani)
     const matchedApp = state.applications.find(a =>
         a.applicant_id_number === nim ||
         (a.email && a.email.toLowerCase() === email.toLowerCase())
     );
 
+    // Jika ada akun terdaftar yang password-nya salah
+    const accountWithEmailOrNim = state.pesertaAccounts.find(acc =>
+        acc.email.toLowerCase() === email.toLowerCase() || acc.nim === nim
+    );
+    if (accountWithEmailOrNim && !registeredAcc && !supabaseAuthed) {
+        showAlert("Password salah untuk akun tersebut. Silakan coba lagi.", "Login Gagal");
+        return false;
+    }
+
     state.currentUser = {
         role: 'peserta',
-        name: nama,
-        identifier: nim,
-        email: email,
+        name: registeredAcc ? registeredAcc.name : nama,
+        identifier: registeredAcc ? registeredAcc.nim : nim,
+        email: registeredAcc ? registeredAcc.email : email,
         regNo: matchedApp ? matchedApp.registration_number : '-',
-        institution: matchedApp ? matchedApp.institution : 'Perguruan Tinggi Terdaftar',
-        major: matchedApp ? matchedApp.major : 'Peserta Magang / Riset',
+        institution: registeredAcc ? registeredAcc.institution : (matchedApp ? matchedApp.institution : 'Perguruan Tinggi Terdaftar'),
+        major: registeredAcc ? registeredAcc.major : (matchedApp ? matchedApp.major : 'Peserta Magang / Riset'),
         status: matchedApp ? matchedApp.status : 'aktif'
     };
     state.save();
@@ -1306,18 +1449,18 @@ function closeLoginModal() {
 function switchLoginRole(role) {
     const tabPeserta = document.getElementById('login-tab-peserta');
     const tabAdmin = document.getElementById('login-tab-admin');
-    const formPeserta = document.getElementById('form-login-peserta');
+    const pesertaWrapper = document.getElementById('modal-peserta-wrapper');
     const formAdmin = document.getElementById('form-login-admin');
 
     if (role === 'admin') {
         tabAdmin.className = "py-2 rounded-lg bg-white text-slate-900 shadow-sm transition";
         tabPeserta.className = "py-2 rounded-lg text-slate-600 hover:text-slate-900 transition";
         formAdmin.classList.remove('hidden');
-        formPeserta.classList.add('hidden');
+        pesertaWrapper.classList.add('hidden');
     } else {
         tabPeserta.className = "py-2 rounded-lg bg-white text-blue-700 shadow-sm transition";
         tabAdmin.className = "py-2 rounded-lg text-slate-600 hover:text-slate-900 transition";
-        formPeserta.classList.remove('hidden');
+        pesertaWrapper.classList.remove('hidden');
         formAdmin.classList.add('hidden');
     }
 }
