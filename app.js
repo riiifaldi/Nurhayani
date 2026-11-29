@@ -128,6 +128,9 @@ class AppState {
         this.applications = this.load('disnakertrans_apps', INITIAL_APPLICATIONS);
         this.logbooks = this.load('disnakertrans_logs', INITIAL_LOGBOOKS);
         this.pesertaAccounts = this.load('disnakertrans_peserta_accounts', []);
+        this.adminAccounts = this.load('disnakertrans_admin_accounts', [
+            { id: 'admin-default', name: 'Operator Admin Disnaker', email: 'admin@disnaker.sulsel.go.id', password: 'admin123', created_at: new Date().toISOString() }
+        ]);
         this.currentUser = this.load('disnakertrans_auth_user', null);
         this.migrateLegacyNames();
         this.currentCert = null;
@@ -171,6 +174,7 @@ class AppState {
             localStorage.setItem('disnakertrans_apps', JSON.stringify(this.applications));
             localStorage.setItem('disnakertrans_logs', JSON.stringify(this.logbooks));
             localStorage.setItem('disnakertrans_peserta_accounts', JSON.stringify(this.pesertaAccounts));
+            localStorage.setItem('disnakertrans_admin_accounts', JSON.stringify(this.adminAccounts));
             if (this.currentUser) {
                 localStorage.setItem('disnakertrans_auth_user', JSON.stringify(this.currentUser));
             } else {
@@ -324,6 +328,8 @@ function switchTab(tabId) {
     if (tabId === 'dashboard-admin') {
         renderAdminUnitsTable();
         renderAdminTable();
+        renderAdminAccountsList();
+        renderAdminPesertaAccounts();
     }
     if (tabId === 'dashboard-peserta') renderPesertaDashboardHeader();
     if (tabId === 'sertifikat') renderCertificatesList();
@@ -987,7 +993,7 @@ function renderCertificatesList() {
     if (!container) return;
     container.innerHTML = '';
 
-    let validCerts = state.applications.filter(a => a.certificate);
+    let validCerts = state.applications.filter(a => a.certificate || a.uploaded_certificate);
 
     // Jika masuk sebagai Peserta, hanya tampilkan sertifikat miliknya sendiri
     if (state.currentUser && state.currentUser.role === 'peserta') {
@@ -1010,13 +1016,14 @@ function renderCertificatesList() {
                 </div>
                 <h3 class="font-bold text-slate-900 text-base">Belum Ada Sertifikat untuk Akun Anda</h3>
                 <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">
-                    Sertifikat akan muncul secara otomatis di sini setelah Anda menyelesaikan kegiatan dan Admin Disnakertrans memberikan penilaian.
+                    Sertifikat akan muncul secara otomatis di sini setelah Anda menyelesaikan kegiatan dan Admin Disnakertrans memberikan penilaian atau mengunggah sertifikat Anda.
                 </p>
             </div>`;
         return;
     }
 
     validCerts.forEach(a => {
+        const certNumber = a.certificate?.number || 'Tervalidasi Disnakertrans';
         const card = document.createElement('div');
         card.className = "bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-lg flex flex-col justify-between hover:shadow-xl transition";
         card.innerHTML = `
@@ -1028,18 +1035,26 @@ function renderCertificatesList() {
                 <h3 class="text-xl font-black text-slate-900">${a.applicant_name}</h3>
                 <p class="text-xs text-slate-600 font-semibold mt-0.5">${a.institution}</p>
                 <div class="mt-4 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs space-y-1">
-                    <p><strong class="text-slate-800">Nomor:</strong> <span class="font-mono">${a.certificate.number}</span></p>
-                    <p><strong class="text-slate-800">Unit:</strong> ${a.unit_name}</p>
+                    <p><strong class="text-slate-800">Nomor:</strong> <span class="font-mono">${certNumber}</span></p>
+                    <p><strong class="text-slate-800">Unit:</strong> ${a.unit_name || 'Sekretariat'}</p>
                     <p><strong class="text-slate-800">Predikat:</strong> <span class="text-emerald-700 font-bold">${a.evaluation?.predicate || 'Sangat Baik'}</span></p>
+                    ${a.uploaded_certificate ? `<p class="text-[11px] text-amber-700 font-semibold"><i class="fa-solid fa-file-arrow-down mr-1"></i> File Admin: ${a.uploaded_certificate.name}</p>` : ''}
                 </div>
             </div>
             <div class="mt-6 pt-4 border-t border-slate-200 flex flex-wrap gap-2">
-                <button onclick="openCertificateModal('${a.registration_number}')" class="bg-blue-900 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow flex items-center space-x-1.5">
-                    <i class="fa-solid fa-eye"></i><span>Lihat Dokumen</span>
-                </button>
-                <button onclick="openCertificateModal('${a.registration_number}'); setTimeout(printCurrentCertificate, 300);" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-2 rounded-xl text-xs transition flex items-center space-x-1">
-                    <i class="fa-solid fa-print"></i><span>Cetak</span>
-                </button>
+                ${a.certificate ? `
+                    <button onclick="openCertificateModal('${a.registration_number}')" class="bg-blue-900 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow flex items-center space-x-1.5">
+                        <i class="fa-solid fa-eye"></i><span>Lihat Dokumen</span>
+                    </button>
+                    <button onclick="openCertificateModal('${a.registration_number}'); setTimeout(printCurrentCertificate, 300);" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-2 rounded-xl text-xs transition flex items-center space-x-1">
+                        <i class="fa-solid fa-print"></i><span>Cetak</span>
+                    </button>
+                ` : ''}
+                ${a.uploaded_certificate ? `
+                    <a href="${a.uploaded_certificate.url}" download="${a.uploaded_certificate.name}" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow flex items-center space-x-1.5">
+                        <i class="fa-solid fa-download"></i><span>Unduh File Asli</span>
+                    </a>
+                ` : ''}
             </div>
         `;
         container.appendChild(card);
@@ -1084,15 +1099,18 @@ function renderAdminTable() {
             </td>
             <td class="py-4 px-4 text-slate-700 font-medium">${a.unit_name || 'Sekretariat'}</td>
             <td class="py-4 px-4 text-center">${badgeHtml}</td>
-            <td class="py-4 px-4 text-right space-x-1">
+            <td class="py-4 px-4 text-right space-x-1 space-y-1">
                 ${a.status === 'verifikasi_berkas' ? `
                     <button onclick="adminApproveApp('${a.registration_number}')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow transition">Setujui</button>
                     <button onclick="adminRejectApp('${a.registration_number}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold px-3 py-1.5 rounded-lg text-xs transition">Tolak</button>
                 ` : ''}
+                <button onclick="openAdminDocModal('${a.registration_number}')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow transition inline-flex items-center gap-1" title="Upload dan kirim file resmi ke peserta">
+                    <i class="fa-solid fa-cloud-arrow-up"></i><span>Kirim Dokumen</span>
+                </button>
                 ${!a.certificate ? `
-                    <button onclick="openEvaluationModal('${a.registration_number}')" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow transition">Input Nilai & Sertifikat</button>
+                    <button onclick="openEvaluationModal('${a.registration_number}')" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow transition">Input Nilai</button>
                 ` : `
-                    <button onclick="openCertificateModal('${a.registration_number}')" class="bg-blue-900 hover:bg-blue-800 text-white font-bold px-3 py-1.5 rounded-lg text-xs transition">Sertifikat Aktif</button>
+                    <button onclick="openCertificateModal('${a.registration_number}')" class="bg-blue-900 hover:bg-blue-800 text-white font-bold px-3 py-1.5 rounded-lg text-xs transition">Sertifikat Digital</button>
                 `}
             </td>
         `;
@@ -1176,7 +1194,7 @@ function closeEvaluationModal() {
     document.getElementById('modal-input-penilaian').classList.add('hidden');
 }
 
-function submitEvaluationAndIssueCertificate(e) {
+async function submitEvaluationAndIssueCertificate(e) {
     e.preventDefault();
     if (!state.currentUser || state.currentUser.role !== 'admin') {
         showAlert("Hanya Admin Disnaker yang berhak memberikan nilai.", "Akses Ditolak");
@@ -1198,6 +1216,8 @@ function submitEvaluationAndIssueCertificate(e) {
     else if (avg < 75) predikat = "CUKUP";
     else if (avg < 90) predikat = "BAIK";
 
+    const issueDateStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
     app.evaluation = {
         discipline: nDisiplin,
         cooperation: nKerjasama,
@@ -1210,7 +1230,7 @@ function submitEvaluationAndIssueCertificate(e) {
         mentor_position: "Kepala Sub Bagian Umum Dinas Tenaga Kerja dan Transmigrasi Provinsi Sulawesi Selatan",
         mentor_rank: "Pembina (IV/a)",
         mentor_nip: "19780712 200212 2 011",
-        evaluated_at: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+        evaluated_at: issueDateStr
     };
 
     const certSeq = String(Math.floor(100 + Math.random() * 899)).padStart(5, '0');
@@ -1221,14 +1241,29 @@ function submitEvaluationAndIssueCertificate(e) {
         head_rank: "Pembina Utama Muda",
         head_nip: "19710501 199803 1 004",
         head_title: "KEPALA DINAS TENAGA KERJA DAN TRANSMIGRASI PROVINSI SULAWESI SELATAN",
-        issue_date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+        issue_date: issueDateStr
     };
+
+    const certFileInput = document.getElementById('input-eval-cert-file');
+    if (certFileInput && certFileInput.files && certFileInput.files[0]) {
+        try {
+            const file = certFileInput.files[0];
+            const dataUrl = await readFileAsDataURL(file);
+            app.uploaded_certificate = {
+                name: file.name,
+                url: dataUrl,
+                uploaded_at: issueDateStr
+            };
+        } catch (err) {
+            console.warn("Gagal membaca file sertifikat:", err);
+        }
+    }
 
     app.status = "selesai";
     app.timeline.push({
         time: new Date().toLocaleString('id-ID', { timeZone: 'Asia/Makassar' }) + ' WITA',
         title: "Sertifikat Magang & Transkrip Terbit",
-        note: `Nomor Sertifikat: ${app.certificate.number} dengan nilai rata-rata ${avg} (${predikat}).`,
+        note: `Nomor Sertifikat: ${app.certificate.number} dengan nilai rata-rata ${avg} (${predikat}).` + (app.uploaded_certificate ? ` File sertifikat (${app.uploaded_certificate.name}) telah diunggah oleh Admin.` : ''),
         actor: "Pembimbing & Kepala Dinas"
     });
 
@@ -1707,32 +1742,55 @@ async function handlePesertaLogin(e) {
 }
 
 async function processAdminAuth(email, password) {
+    const inputEmail = (email || '').trim().toLowerCase();
+    const inputPass = (password || '').trim();
     let authenticated = false;
+    let matchedAdmin = (state.adminAccounts || []).find(a => 
+        (a.email.toLowerCase() === inputEmail || (inputEmail === 'admin' && a.email.toLowerCase().includes('admin'))) && 
+        a.password === inputPass
+    );
 
-    if (state.supabase && email.includes('@')) {
+    if (matchedAdmin) {
+        authenticated = true;
+    } else if ((inputEmail === 'admin@disnaker.sulsel.go.id' || inputEmail === 'admin') && inputPass === 'admin123') {
+        matchedAdmin = {
+            id: 'admin-default',
+            name: 'Operator Admin Disnaker',
+            email: 'admin@disnaker.sulsel.go.id',
+            password: 'admin123'
+        };
+        authenticated = true;
+    }
+
+    if (state.supabase && inputEmail.includes('@')) {
         try {
-            const { data, error } = await state.supabase.auth.signInWithPassword({ email, password });
+            const { data, error } = await state.supabase.auth.signInWithPassword({ email: inputEmail, password: inputPass });
             if (!error && data?.user) {
                 authenticated = true;
+                if (!matchedAdmin) {
+                    matchedAdmin = {
+                        id: data.user.id,
+                        name: data.user.user_metadata?.name || 'Operator Admin Disnaker',
+                        email: inputEmail,
+                        password: inputPass
+                    };
+                }
             }
         } catch (err) {
             console.warn("Supabase auth fallback ke kredensial lokal:", err);
         }
     }
 
-    if (!authenticated && (email === 'admin@disnaker.sulsel.go.id' || email === 'admin') && password === 'admin123') {
-        authenticated = true;
-    }
-
-    if (!authenticated) {
+    if (!authenticated || !matchedAdmin) {
         showAlert("Email atau Password Admin salah.", "Akses Ditolak");
         return false;
     }
 
     state.currentUser = {
         role: 'admin',
-        name: 'Operator Admin Disnaker',
-        email: email
+        id: matchedAdmin.id,
+        name: matchedAdmin.name,
+        email: matchedAdmin.email
     };
     state.save();
     updateAuthNavbarUI();
@@ -1797,7 +1855,46 @@ function renderPesertaDashboardHeader() {
     const nameEl = document.getElementById('peserta-dash-name');
     const metaEl = document.getElementById('peserta-dash-meta');
     if (nameEl) nameEl.innerText = state.currentUser.name;
-    if (metaEl) metaEl.innerText = `NIM: ${state.currentUser.identifier} • ${state.currentUser.institution} • ${state.currentUser.major}`;
+    if (metaEl) metaEl.innerText = `NIM: ${state.currentUser.identifier} • ${state.currentUser.institution} • ${state.currentUser.major || 'Peserta Magang / Riset'}`;
+
+    // Render file resmi yang diupload/dikirim oleh Admin
+    const uploadedContainer = document.getElementById('peserta-uploaded-files');
+    if (uploadedContainer) {
+        uploadedContainer.innerHTML = '';
+        const myApp = findCurrentPesertaApplication(false);
+        if (myApp) {
+            if (myApp.uploaded_surat_balasan) {
+                const s = myApp.uploaded_surat_balasan;
+                const card = document.createElement('div');
+                card.className = "bg-blue-50 border border-blue-300 rounded-2xl p-3 flex items-center justify-between shadow-sm";
+                card.innerHTML = `
+                    <div class="pr-2">
+                        <p class="text-xs font-bold text-blue-950 flex items-center"><i class="fa-solid fa-file-contract mr-1.5 text-blue-700"></i> File Surat Balasan (Upload Admin)</p>
+                        <p class="text-[11px] text-blue-800 font-mono mt-0.5">${s.name} • ${s.uploaded_at || 'Resmi'}</p>
+                    </div>
+                    <a href="${s.url}" download="${s.name}" class="bg-blue-900 hover:bg-blue-800 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow transition flex items-center gap-1 shrink-0">
+                        <i class="fa-solid fa-download"></i><span>Unduh</span>
+                    </a>
+                `;
+                uploadedContainer.appendChild(card);
+            }
+            if (myApp.uploaded_certificate) {
+                const c = myApp.uploaded_certificate;
+                const card = document.createElement('div');
+                card.className = "bg-amber-50 border border-amber-300 rounded-2xl p-3 flex items-center justify-between shadow-sm";
+                card.innerHTML = `
+                    <div class="pr-2">
+                        <p class="text-xs font-bold text-amber-950 flex items-center"><i class="fa-solid fa-award mr-1.5 text-amber-700"></i> File Sertifikat Resmi (Upload Admin)</p>
+                        <p class="text-[11px] text-amber-800 font-mono mt-0.5">${c.name} • ${c.uploaded_at || 'Resmi'}</p>
+                    </div>
+                    <a href="${c.url}" download="${c.name}" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow transition flex items-center gap-1 shrink-0">
+                        <i class="fa-solid fa-download"></i><span>Unduh</span>
+                    </a>
+                `;
+                uploadedContainer.appendChild(card);
+            }
+        }
+    }
 }
 
 function findCurrentPesertaApplication(requireCert = false) {
@@ -1807,7 +1904,7 @@ function findCurrentPesertaApplication(requireCert = false) {
     const uName = (state.currentUser.name || '').trim().toLowerCase();
 
     const pool = requireCert
-        ? state.applications.filter(a => !!a.certificate)
+        ? state.applications.filter(a => !!a.certificate || !!a.uploaded_certificate)
         : state.applications;
 
     let match = null;
@@ -1834,6 +1931,18 @@ function openMySurat() {
         showAlert("Belum ada pengajuan magang atau riset atas nama akun Anda. Silakan ajukan permohonan terlebih dahulu melalui menu Magang / Penelitian.", "Surat Balasan Belum Tersedia");
         return;
     }
+
+    if (myApp.uploaded_surat_balasan && !myApp.surat_balasan_number) {
+        const downloadLink = document.createElement('a');
+        downloadLink.href = myApp.uploaded_surat_balasan.url;
+        downloadLink.download = myApp.uploaded_surat_balasan.name;
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+        showAlert(`File Surat Balasan "${myApp.uploaded_surat_balasan.name}" dari Admin sedang diunduh.`, "Unduh Surat Balasan");
+        return;
+    }
+
     openSuratModal(myApp.registration_number);
 }
 
@@ -1844,9 +1953,21 @@ function openMyCertificate() {
     }
     const myApp = findCurrentPesertaApplication(true);
     if (!myApp) {
-        showAlert("Sertifikat Anda belum diterbitkan. Penilaian dan penerbitan sertifikat hanya dilakukan oleh Admin setelah masa magang/riset selesai.", "Sertifikat Belum Tersedia");
+        showAlert("Sertifikat Anda belum diterbitkan atau diunggah oleh Admin. Penilaian dan penerbitan sertifikat dilakukan oleh Admin setelah masa magang/riset selesai.", "Sertifikat Belum Tersedia");
         return;
     }
+
+    if (myApp.uploaded_certificate && !myApp.certificate) {
+        const downloadLink = document.createElement('a');
+        downloadLink.href = myApp.uploaded_certificate.url;
+        downloadLink.download = myApp.uploaded_certificate.name;
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+        showAlert(`File Sertifikat resmi "${myApp.uploaded_certificate.name}" dari Admin sedang diunduh.`, "Unduh Sertifikat");
+        return;
+    }
+
     openCertificateModal(myApp.registration_number);
 }
 
@@ -1971,6 +2092,387 @@ async function deleteUnit(unitId) {
     renderAdminUnitsTable();
     renderUnitsTable();
     showAlert("Unit telah dihapus dari daftar.", "Unit Dihapus");
+}
+
+// ==============================================================================
+// 14. PROFIL ADMIN, KELOLA AKUN ADMIN & PESERTA, SERTA UPLOAD DOKUMEN
+// ==============================================================================
+function switchAdminSubTab(subTab) {
+    const btnLayanan = document.getElementById('admin-subtab-layanan');
+    const btnProfil = document.getElementById('admin-subtab-profil');
+    const viewLayanan = document.getElementById('admin-view-layanan');
+    const viewProfil = document.getElementById('admin-view-profil');
+
+    if (subTab === 'profil') {
+        if (btnProfil) btnProfil.className = "px-5 py-2.5 rounded-xl text-xs font-bold bg-sulsel-navy text-white shadow transition flex items-center space-x-2";
+        if (btnLayanan) btnLayanan.className = "px-5 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition flex items-center space-x-2";
+        if (viewLayanan) viewLayanan.classList.add('hidden');
+        if (viewProfil) viewProfil.classList.remove('hidden');
+
+        if (state.currentUser && state.currentUser.role === 'admin') {
+            const nameInput = document.getElementById('admin-profile-name');
+            const emailInput = document.getElementById('admin-profile-email');
+            const passInput = document.getElementById('admin-profile-pass');
+            const passConfirmInput = document.getElementById('admin-profile-pass-confirm');
+            if (nameInput) nameInput.value = state.currentUser.name || '';
+            if (emailInput) emailInput.value = state.currentUser.email || '';
+            if (passInput) passInput.value = '';
+            if (passConfirmInput) passConfirmInput.value = '';
+        }
+        renderAdminAccountsList();
+        renderAdminPesertaAccounts();
+    } else {
+        if (btnLayanan) btnLayanan.className = "px-5 py-2.5 rounded-xl text-xs font-bold bg-sulsel-navy text-white shadow transition flex items-center space-x-2";
+        if (btnProfil) btnProfil.className = "px-5 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition flex items-center space-x-2";
+        if (viewProfil) viewProfil.classList.add('hidden');
+        if (viewLayanan) viewLayanan.classList.remove('hidden');
+        renderAdminUnitsTable();
+        renderAdminTable();
+    }
+}
+
+async function handleAdminUpdateProfile(e) {
+    e.preventDefault();
+    if (!state.currentUser || state.currentUser.role !== 'admin') return;
+
+    const newName = document.getElementById('admin-profile-name').value.trim();
+    const newEmail = document.getElementById('admin-profile-email').value.trim().toLowerCase();
+    const newPass = document.getElementById('admin-profile-pass').value.trim();
+    const confirmPass = document.getElementById('admin-profile-pass-confirm').value.trim();
+
+    if (newPass && newPass.length < 6) {
+        showAlert("Password baru minimal 6 karakter.", "Validasi Gagal");
+        return;
+    }
+    if (newPass && newPass !== confirmPass) {
+        showAlert("Konfirmasi password baru tidak cocok.", "Validasi Gagal");
+        return;
+    }
+
+    const currentEmail = (state.currentUser.email || '').toLowerCase();
+    let adminAcc = state.adminAccounts.find(a => (a.email && a.email.toLowerCase() === currentEmail) || a.id === state.currentUser.id);
+    if (!adminAcc) {
+        adminAcc = {
+            id: 'admin-' + Date.now(),
+            name: newName,
+            email: newEmail,
+            password: newPass || 'admin123',
+            created_at: new Date().toISOString()
+        };
+        state.adminAccounts.push(adminAcc);
+    } else {
+        adminAcc.name = newName;
+        adminAcc.email = newEmail;
+        if (newPass) adminAcc.password = newPass;
+    }
+
+    state.currentUser.name = newName;
+    state.currentUser.email = newEmail;
+    state.save();
+    updateAuthNavbarUI();
+
+    if (state.supabase && newPass) {
+        try {
+            await state.supabase.auth.updateUser({ email: newEmail, password: newPass, data: { name: newName } });
+        } catch (err) {
+            console.warn("Supabase update admin auth:", err);
+        }
+    }
+
+    showAlert("Profil Admin berhasil diperbarui! Email dan Password baru Anda telah tersimpan.", "Profil Diperbarui");
+    renderAdminAccountsList();
+}
+
+async function handleAddNewAdmin(e) {
+    e.preventDefault();
+    if (!state.currentUser || state.currentUser.role !== 'admin') return;
+
+    const name = document.getElementById('new-admin-name').value.trim();
+    const email = document.getElementById('new-admin-email').value.trim().toLowerCase();
+    const pass = document.getElementById('new-admin-pass').value.trim();
+
+    if (pass.length < 6) {
+        showAlert("Password admin minimal 6 karakter.", "Validasi Gagal");
+        return;
+    }
+
+    const exists = state.adminAccounts.find(a => a.email.toLowerCase() === email);
+    if (exists) {
+        showAlert(`Admin dengan email "${email}" sudah terdaftar dalam sistem.`, "Email Sudah Ada");
+        return;
+    }
+
+    const newAdmin = {
+        id: 'admin-' + Date.now(),
+        name: name,
+        email: email,
+        password: pass,
+        created_at: new Date().toISOString()
+    };
+    state.adminAccounts.push(newAdmin);
+    state.save();
+
+    if (state.supabase) {
+        try {
+            await state.supabase.auth.signUp({
+                email,
+                password: pass,
+                options: { data: { name, role: 'admin' } }
+            });
+        } catch (err) {
+            console.warn("Supabase signUp admin:", err);
+        }
+    }
+
+    e.target.reset();
+    renderAdminAccountsList();
+    showAlert(`Akun Admin baru atas nama "${name}" (${email}) berhasil ditambahkan!`, "Admin Berhasil Ditambahkan");
+}
+
+function deleteAdminAccount(adminId) {
+    if (!state.currentUser || state.currentUser.role !== 'admin') return;
+    const target = state.adminAccounts.find(a => a.id === adminId);
+    if (!target) return;
+
+    if (target.email.toLowerCase() === (state.currentUser.email || '').toLowerCase()) {
+        showAlert("Anda tidak dapat menghapus akun Admin yang sedang Anda gunakan saat ini.", "Operasi Ditolak");
+        return;
+    }
+
+    if (state.adminAccounts.length <= 1) {
+        showAlert("Minimal harus ada 1 akun Admin aktif dalam sistem.", "Operasi Ditolak");
+        return;
+    }
+
+    if (!confirm(`Hapus akun Admin "${target.name}" (${target.email})?`)) return;
+
+    state.adminAccounts = state.adminAccounts.filter(a => a.id !== adminId);
+    state.save();
+    renderAdminAccountsList();
+    showAlert(`Akun Admin "${target.name}" berhasil dihapus.`, "Admin Dihapus");
+}
+
+function renderAdminAccountsList() {
+    const listEl = document.getElementById('admin-accounts-list');
+    if (!listEl) return;
+    listEl.innerHTML = '';
+
+    const currentEmail = (state.currentUser?.email || '').toLowerCase();
+
+    state.adminAccounts.forEach(adm => {
+        const isSelf = adm.email.toLowerCase() === currentEmail;
+        const item = document.createElement('div');
+        item.className = "flex items-center justify-between p-2.5 bg-slate-50 border border-slate-200 rounded-xl";
+        item.innerHTML = `
+            <div>
+                <p class="font-bold text-slate-900">${adm.name} ${isSelf ? '<span class="text-[10px] bg-blue-100 text-blue-900 font-bold px-1.5 py-0.5 rounded ml-1">Akun Anda</span>' : ''}</p>
+                <p class="text-slate-500 text-[11px] font-mono">${adm.email}</p>
+            </div>
+            ${!isSelf ? `
+                <button onclick="deleteAdminAccount('${adm.id}')" class="text-rose-600 hover:text-rose-800 p-1.5 rounded-lg hover:bg-rose-50 transition" title="Hapus Admin">
+                    <i class="fa-solid fa-trash-can"></i>
+                </button>
+            ` : '<span class="text-xs text-slate-400 font-semibold px-2">Aktif</span>'}
+        `;
+        listEl.appendChild(item);
+    });
+}
+
+function renderAdminPesertaAccounts() {
+    const tbody = document.getElementById('admin-peserta-accounts-body');
+    const countEl = document.getElementById('peserta-accounts-count');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    const accounts = state.pesertaAccounts || [];
+    if (countEl) countEl.innerText = `${accounts.length} Akun`;
+
+    if (accounts.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada akun peserta yang terdaftar di database.</td></tr>`;
+        return;
+    }
+
+    accounts.forEach(acc => {
+        const tr = document.createElement('tr');
+        tr.className = "border-b border-slate-100 hover:bg-slate-50 transition";
+        tr.innerHTML = `
+            <td class="p-3.5 font-bold text-slate-900">${acc.name}</td>
+            <td class="p-3.5 font-mono text-slate-700">${acc.nim || '-'}</td>
+            <td class="p-3.5 text-slate-700">${acc.institution || '-'}</td>
+            <td class="p-3.5 font-mono text-slate-600">${acc.email}</td>
+            <td class="p-3.5 text-right">
+                <button onclick="deletePesertaAccount('${acc.email}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold px-3 py-1.5 rounded-lg text-xs transition border border-rose-200 inline-flex items-center gap-1">
+                    <i class="fa-solid fa-trash-can"></i><span>Hapus Akun</span>
+                </button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function deletePesertaAccount(email) {
+    if (!state.currentUser || state.currentUser.role !== 'admin') return;
+    const target = state.pesertaAccounts.find(a => a.email.toLowerCase() === email.toLowerCase());
+    if (!target) return;
+
+    if (!confirm(`Hapus akun peserta "${target.name}" (${target.email})?\nAkun ini tidak akan dapat login lagi ke portal.`)) return;
+
+    state.pesertaAccounts = state.pesertaAccounts.filter(a => a.email.toLowerCase() !== email.toLowerCase());
+
+    if (state.supabase && state.isSupabaseConnected) {
+        state.supabase.from('peserta_accounts').delete().eq('email', email).then(({ error }) => {
+            if (error) console.warn("Supabase delete peserta account error:", error);
+        });
+    }
+
+    state.save();
+    renderAdminPesertaAccounts();
+    showAlert(`Akun peserta "${target.name}" (${email}) berhasil dihapus.`, "Akun Peserta Dihapus");
+}
+
+function openAdminDocModal(regNo) {
+    if (!state.currentUser || state.currentUser.role !== 'admin') {
+        showAlert("Hanya Admin yang berhak mengupload dan mengirim dokumen.", "Akses Dibatasi");
+        return;
+    }
+    const app = state.applications.find(a => a.registration_number === regNo);
+    if (!app) return;
+
+    document.getElementById('admin-doc-reg-no').value = app.registration_number;
+    document.getElementById('admin-doc-applicant-name').innerText = app.applicant_name;
+    document.getElementById('admin-doc-reg-no-label').innerText = app.registration_number;
+
+    const suratStatus = document.getElementById('admin-doc-surat-status');
+    const certStatus = document.getElementById('admin-doc-cert-status');
+
+    if (app.uploaded_surat_balasan) {
+        suratStatus.innerText = `Terupload: ${app.uploaded_surat_balasan.name}`;
+        suratStatus.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300";
+    } else if (app.surat_balasan_number) {
+        suratStatus.innerText = `Digital Terbit: ${app.surat_balasan_number}`;
+        suratStatus.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800 border border-blue-300";
+    } else {
+        suratStatus.innerText = "Belum Diterbitkan";
+        suratStatus.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-white text-slate-600 border border-slate-200";
+    }
+
+    if (app.uploaded_certificate) {
+        certStatus.innerText = `Terupload: ${app.uploaded_certificate.name}`;
+        certStatus.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300";
+    } else if (app.certificate) {
+        certStatus.innerText = `Digital Terbit: ${app.certificate.number}`;
+        certStatus.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300";
+    } else {
+        certStatus.innerText = "Belum Diterbitkan";
+        certStatus.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-white text-slate-600 border border-slate-200";
+    }
+
+    document.getElementById('admin-doc-surat-file').value = '';
+    document.getElementById('admin-doc-cert-file').value = '';
+    document.getElementById('modal-admin-dokumen').classList.remove('hidden');
+}
+
+function closeAdminDocModal() {
+    document.getElementById('modal-admin-dokumen').classList.add('hidden');
+}
+
+function readFileAsDataURL(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+}
+
+async function handleAdminUploadDokumen(e) {
+    e.preventDefault();
+    if (!state.currentUser || state.currentUser.role !== 'admin') return;
+
+    const regNo = document.getElementById('admin-doc-reg-no').value;
+    const app = state.applications.find(a => a.registration_number === regNo);
+    if (!app) return;
+
+    const suratFileInput = document.getElementById('admin-doc-surat-file');
+    const certFileInput = document.getElementById('admin-doc-cert-file');
+    const sendSuratCheck = document.getElementById('admin-doc-send-surat').checked;
+
+    const now = new Date();
+    const romanMonths = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+    const romanMonth = romanMonths[now.getMonth()];
+    const year = now.getFullYear();
+    const yyyyMmDd = `${year}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+    let updatedDocs = [];
+
+    // 1. Surat Balasan
+    if (suratFileInput.files && suratFileInput.files[0]) {
+        try {
+            const file = suratFileInput.files[0];
+            const dataUrl = await readFileAsDataURL(file);
+            app.uploaded_surat_balasan = {
+                name: file.name,
+                url: dataUrl,
+                uploaded_at: formatTanggalIndo(yyyyMmDd)
+            };
+            app.status = "disetujui";
+            if (!app.surat_balasan_number) {
+                app.surat_balasan_number = `560/${Math.floor(100 + Math.random() * 899)}/DISNAKERTRANS/${romanMonth}/${year}`;
+            }
+            app.surat_balasan_date = yyyyMmDd;
+            updatedDocs.push(`File Surat Balasan (${file.name})`);
+        } catch (err) {
+            console.warn("Gagal membaca file surat balasan:", err);
+        }
+    } else if (sendSuratCheck && !app.surat_balasan_number) {
+        app.status = "disetujui";
+        app.surat_balasan_number = `560/${Math.floor(100 + Math.random() * 899)}/DISNAKERTRANS/${romanMonth}/${year}`;
+        app.surat_balasan_date = yyyyMmDd;
+        updatedDocs.push(`Surat Balasan Digital resmi (${app.surat_balasan_number})`);
+    }
+
+    // 2. Sertifikat
+    if (certFileInput.files && certFileInput.files[0]) {
+        try {
+            const file = certFileInput.files[0];
+            const dataUrl = await readFileAsDataURL(file);
+            app.uploaded_certificate = {
+                name: file.name,
+                url: dataUrl,
+                uploaded_at: formatTanggalIndo(yyyyMmDd)
+            };
+            if (!app.certificate) {
+                const certSeq = String(Math.floor(100 + Math.random() * 899)).padStart(5, '0');
+                app.certificate = {
+                    number: `CERT/MAG/2026/${certSeq}`,
+                    qr_code: `VERIF-SULSEL-560-MAG-${certSeq}-${app.applicant_name.replace(/\s+/g, '').toUpperCase()}`,
+                    head_officer: "Dr. Jayadi Nas, S.Sos, M.Si",
+                    head_rank: "Pembina Utama Muda",
+                    head_nip: "19710501 199803 1 004",
+                    head_title: "KEPALA DINAS TENAGA KERJA DAN TRANSMIGRASI PROVINSI SULAWESI SELATAN",
+                    issue_date: formatTanggalIndo(yyyyMmDd)
+                };
+            }
+            app.status = "selesai";
+            updatedDocs.push(`File Sertifikat Resmi (${file.name})`);
+        } catch (err) {
+            console.warn("Gagal membaca file sertifikat:", err);
+        }
+    }
+
+    if (updatedDocs.length > 0) {
+        app.timeline.push({
+            time: now.toLocaleString('id-ID', { timeZone: 'Asia/Makassar' }) + ' WITA',
+            title: "Dokumen Resmi Dikirim oleh Admin",
+            note: `${updatedDocs.join(' dan ')} telah dikirim dan dapat diakses/diunduh oleh peserta.`,
+            actor: "Admin Disnakertrans"
+        });
+    }
+
+    state.save();
+    closeAdminDocModal();
+    renderAdminTable();
+    showAlert(`Dokumen berhasil dibuat, di-upload, dan dikirimkan kepada peserta ${app.applicant_name}!\n\nDokumen: ${updatedDocs.join(', ') || 'Disimpan'}`, "Dokumen Berhasil Dikirim");
 }
 
 // ==============================================================================

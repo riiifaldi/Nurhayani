@@ -6,3 +6,5 @@ Desktop.ini
 # Logs & Environment
 node_modules/
 .npm/
+
+.vercel
