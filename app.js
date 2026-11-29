@@ -727,6 +727,11 @@ function openSuratModal(regNo = 'MAG-2026-00125') {
 
     document.getElementById('letter-reg-no').innerText = app.registration_number;
     document.getElementById('letter-nomor-surat').innerText = app.surat_balasan_number || '560/124/DISNAKERTRANS/IX/2026';
+    const letterTanggalEl = document.getElementById('letter-tanggal');
+    if (letterTanggalEl) {
+        const tanggalSurat = app.surat_balasan_date || new Date().toISOString().slice(0, 10);
+        letterTanggalEl.innerText = `Makassar, ${formatTanggalIndo(tanggalSurat)}`;
+    }
     document.getElementById('letter-perihal').innerText = perihalText;
     document.getElementById('letter-jenis-kegiatan').innerText = jenisText;
     document.getElementById('letter-applicant-name').innerText = app.applicant_name;
@@ -795,13 +800,17 @@ function openCertificateModal(regNo = 'MAG-2026-00125') {
     document.getElementById('cert-number').innerText = cert.number;
     document.getElementById('cert-applicant-name').innerText = app.applicant_name.toUpperCase();
     document.getElementById('cert-institution').innerText = app.institution.toUpperCase();
-    document.getElementById('cert-date-range').innerText = `pada 26 Agustus 2026 sampai dengan 27 Oktober 2026`;
+    document.getElementById('cert-date-range').innerText = `pada ${formatTanggalIndo(app.start_date)} sampai dengan ${formatTanggalIndo(app.end_date)}`;
     document.getElementById('cert-predicate').innerText = ev.predicate;
+    const certIssueDateEl = document.getElementById('cert-issue-date');
+    if (certIssueDateEl) certIssueDateEl.innerText = `Makassar, ${formatTanggalIndo(cert.issue_date)}`;
     document.getElementById('cert-head-officer').innerText = cert.head_officer;
     document.getElementById('cert-head-rank').innerText = cert.head_rank;
     document.getElementById('cert-head-nip').innerText = cert.head_nip;
 
     // Sisi Belakang (Transkrip Kriteria Penilaian Sesuai Lampiran Pengguna)
+    const transcriptIssueDateEl = document.getElementById('transcript-issue-date');
+    if (transcriptIssueDateEl) transcriptIssueDateEl.innerText = `Makassar, ${formatTanggalIndo(ev.evaluated_at || cert.issue_date)}`;
     document.getElementById('eval-score-disiplin').innerText = ev.discipline;
     document.getElementById('eval-score-kerjasama').innerText = ev.cooperation;
     document.getElementById('eval-score-inisiatif').innerText = ev.initiative;
@@ -1053,21 +1062,42 @@ function renderAdminTable() {
 }
 
 function adminApproveApp(regNo) {
+    if (!state.currentUser || state.currentUser.role !== 'admin') {
+        showAlert("Hanya Admin Disnaker yang berhak menyetujui dan menerbitkan surat balasan.", "Akses Dibatasi");
+        return;
+    }
     const app = state.applications.find(a => a.registration_number === regNo);
     if (!app) return;
 
+    const now = new Date();
+    const romanMonths = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+    const romanMonth = romanMonths[now.getMonth()];
+    const year = now.getFullYear();
+    const yyyyMmDd = `${year}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
     app.status = "disetujui";
-    app.surat_balasan_number = `560/${Math.floor(100 + Math.random() * 899)}/DISNAKERTRANS/X/2026`;
+    app.surat_balasan_number = `560/${Math.floor(100 + Math.random() * 899)}/DISNAKERTRANS/${romanMonth}/${year}`;
+    app.surat_balasan_date = yyyyMmDd;
     app.timeline.push({
-        time: new Date().toLocaleString('id-ID', { timeZone: 'Asia/Makassar' }) + ' WITA',
+        time: now.toLocaleString('id-ID', { timeZone: 'Asia/Makassar' }) + ' WITA',
         title: "Permohonan Disetujui Pimpinan",
-        note: `Surat balasan resmi telah diterbitkan dengan Nomor: ${app.surat_balasan_number}.`,
+        note: `Surat balasan resmi telah diterbitkan pada ${formatTanggalIndo(yyyyMmDd)} dengan Nomor: ${app.surat_balasan_number}.`,
         actor: "Admin Disnakertrans"
     });
 
+    if (state.supabaseConfig.client && state.supabaseConfig.isConnected) {
+        state.supabaseConfig.client.from('applications').update({
+            status: 'disetujui',
+            surat_balasan_number: app.surat_balasan_number,
+            surat_balasan_date: app.surat_balasan_date
+        }).eq('registration_number', regNo).then(({ error }) => {
+            if (error) console.error("Supabase approve update error:", error);
+        });
+    }
+
     state.save();
     renderAdminTable();
-    showAlert(`Permohonan ${regNo} atas nama ${app.applicant_name} telah disetujui.\nSurat Balasan diterbitkan otomatis.`, "Persetujuan Berhasil");
+    showAlert(`Permohonan ${regNo} atas nama ${app.applicant_name} telah disetujui.\nSurat Balasan diterbitkan tanggal ${formatTanggalIndo(yyyyMmDd)}.`, "Persetujuan Berhasil");
 }
 
 function adminRejectApp(regNo) {
