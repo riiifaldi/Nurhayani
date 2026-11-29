@@ -746,9 +746,42 @@ function formatTanggalIndo(dateStr) {
 }
 
 function openSuratModal(regNo) {
-    const app = (regNo ? state.applications.find(a => a.registration_number === regNo) : null)
-        || findCurrentPesertaApplication(false)
-        || state.applications[0];
+    let app = null;
+    if (regNo) {
+        app = state.applications.find(a => a.registration_number === regNo);
+    }
+    if (!app && state.currentUser && state.currentUser.role === 'peserta') {
+        app = findCurrentPesertaApplication(false);
+    }
+    if (!app && (!state.currentUser || state.currentUser.role === 'admin')) {
+        app = state.applications[0];
+    }
+
+    if (!app) {
+        showAlert("Surat balasan belum tersedia untuk akun Anda.", "Dokumen Belum Tersedia");
+        return;
+    }
+
+    // Hak akses Peserta: Tolak jika membuka surat milik peserta lain
+    if (state.currentUser && state.currentUser.role === 'peserta') {
+        const uEmail = (state.currentUser.email || '').trim().toLowerCase();
+        const uNim = (state.currentUser.identifier || '').trim().toLowerCase();
+        const uName = (state.currentUser.name || '').trim().toLowerCase();
+
+        const aEmail = (app.email || '').trim().toLowerCase();
+        const aNim = (app.applicant_id_number || '').trim().toLowerCase();
+        const aName = (app.applicant_name || '').trim().toLowerCase();
+
+        const isOwner = (uEmail && aEmail && uEmail === aEmail) ||
+                        (uNim && aNim && uNim === aNim) ||
+                        (uName && aName && uName === aName);
+
+        if (!isOwner) {
+            showAlert("Akses ditolak. Anda tidak berhak membuka surat balasan milik peserta lain.", "Akses Dibatasi");
+            return;
+        }
+    }
+
     state.currentLetter = app;
 
     const isOwnerPeserta = state.currentUser && state.currentUser.role === 'peserta' && app.email && state.currentUser.email && app.email.toLowerCase() === state.currentUser.email.toLowerCase();
@@ -807,9 +840,42 @@ function closeSuratModal() {
 // 8. SERTIFIKAT DIGITAL 2 SISI & TRANSKRIP PENILAIAN RESMI
 // ==============================================================================
 function openCertificateModal(regNo) {
-    const app = (regNo ? state.applications.find(a => a.registration_number === regNo && a.certificate) : null)
-        || findCurrentPesertaApplication(true)
-        || state.applications[0];
+    let app = null;
+    if (regNo) {
+        app = state.applications.find(a => a.registration_number === regNo && a.certificate);
+    }
+    if (!app && state.currentUser && state.currentUser.role === 'peserta') {
+        app = findCurrentPesertaApplication(true);
+    }
+    if (!app && (!state.currentUser || state.currentUser.role === 'admin')) {
+        app = state.applications.find(a => a.certificate) || state.applications[0];
+    }
+
+    if (!app || !app.certificate) {
+        showAlert("Sertifikat belum diterbitkan oleh Admin untuk akun Anda.", "Sertifikat Belum Tersedia");
+        return;
+    }
+
+    // Hak akses Peserta: Tolak jika membuka sertifikat milik peserta lain
+    if (state.currentUser && state.currentUser.role === 'peserta') {
+        const uEmail = (state.currentUser.email || '').trim().toLowerCase();
+        const uNim = (state.currentUser.identifier || '').trim().toLowerCase();
+        const uName = (state.currentUser.name || '').trim().toLowerCase();
+
+        const aEmail = (app.email || '').trim().toLowerCase();
+        const aNim = (app.applicant_id_number || '').trim().toLowerCase();
+        const aName = (app.applicant_name || '').trim().toLowerCase();
+
+        const isOwner = (uEmail && aEmail && uEmail === aEmail) ||
+                        (uNim && aNim && uNim === aNim) ||
+                        (uName && aName && uName === aName);
+
+        if (!isOwner) {
+            showAlert("Akses ditolak. Anda tidak berhak membuka atau mengunduh sertifikat milik peserta lain.", "Akses Dibatasi");
+            return;
+        }
+    }
+
     state.currentCert = app;
 
     const isOwnerPeserta = state.currentUser && state.currentUser.role === 'peserta' && app.email && state.currentUser.email && app.email.toLowerCase() === state.currentUser.email.toLowerCase();
@@ -924,6 +990,33 @@ function runVerification() {
     resultBox.classList.remove('hidden');
 
     if (app && app.certificate) {
+        const isOwnerOrAdmin = (state.currentUser && state.currentUser.role === 'admin') || (
+            state.currentUser && state.currentUser.role === 'peserta' && (
+                (state.currentUser.email && app.email && state.currentUser.email.toLowerCase() === app.email.toLowerCase()) ||
+                (state.currentUser.identifier && app.applicant_id_number && state.currentUser.identifier.toLowerCase() === app.applicant_id_number.toLowerCase()) ||
+                (state.currentUser.name && app.applicant_name && state.currentUser.name.toLowerCase() === app.applicant_name.toLowerCase())
+            )
+        );
+
+        let actionButtonHtml = '';
+        if (isOwnerOrAdmin) {
+            actionButtonHtml = `
+                <div class="mt-6 pt-4 border-t border-emerald-200 flex justify-end">
+                    <button onclick="openCertificateModal('${app.registration_number}')" class="bg-blue-900 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center space-x-1.5 shadow">
+                        <i class="fa-solid fa-eye"></i>
+                        <span>Buka Tampilan Sertifikat Lengkap</span>
+                    </button>
+                </div>
+            `;
+        } else {
+            actionButtonHtml = `
+                <div class="mt-6 pt-4 border-t border-emerald-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-xs text-slate-500">
+                    <span class="text-emerald-800 font-semibold"><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Data Keaslian Dokumen Tervalidasi</span>
+                    <span class="italic text-[11px] text-slate-400">Dokumen asli hanya dapat diakses oleh pemilik akun (${app.applicant_name}) atau Admin.</span>
+                </div>
+            `;
+        }
+
         resultBox.innerHTML = `
             <div class="bg-emerald-50 border-2 border-emerald-500 rounded-2xl p-6 sm:p-8 text-left animate-fade">
                 <div class="flex items-center space-x-3 pb-4 border-b border-emerald-200">
@@ -964,12 +1057,7 @@ function runVerification() {
                     </div>
                 </div>
 
-                <div class="mt-6 pt-4 border-t border-emerald-200 flex justify-end">
-                    <button onclick="openCertificateModal('${app.registration_number}')" class="bg-blue-900 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-xl text-xs flex items-center space-x-1.5 shadow">
-                        <i class="fa-solid fa-eye"></i>
-                        <span>Buka Tampilan Sertifikat Lengkap</span>
-                    </button>
-                </div>
+                ${actionButtonHtml}
             </div>
         `;
     } else {
