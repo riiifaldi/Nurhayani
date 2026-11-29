@@ -35,6 +35,35 @@
         box-shadow: none !important;
     }
 
+    /* Cetak Surat Balasan Resmi A4 bersih tanpa backdrop/shadow modal */
+    #modal-surat-balasan {
+        position: static !important;
+        background: transparent !important;
+        backdrop-filter: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+    }
+
+    .surat-modal-wrapper {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: transparent !important;
+    }
+
+    .surat-print-sheet {
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+        width: 100% !important;
+    }
+
     @page {
         size: A4 portrait;
         margin: 1.5cm 1.5cm 1.5cm 1.5cm;

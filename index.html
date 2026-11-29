@@ -935,7 +935,7 @@
                     <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
                         <h4 class="font-bold text-slate-900 text-sm mb-4 font-heading">Dokumen Resmi Saya</h4>
                         <div class="space-y-2.5">
-                            <button onclick="openSuratModal('MAG-2026-00125')" class="w-full bg-blue-50 hover:bg-blue-100 text-blue-900 font-bold p-3.5 rounded-xl text-xs flex items-center justify-between border border-blue-200 transition">
+                            <button onclick="openMySurat()" class="w-full bg-blue-50 hover:bg-blue-100 text-blue-900 font-bold p-3.5 rounded-xl text-xs flex items-center justify-between border border-blue-200 transition">
                                 <span class="flex items-center"><i class="fa-solid fa-file-contract mr-2"></i> Surat Balasan Keterangan</span>
                                 <i class="fa-solid fa-eye"></i>
                             </button>
@@ -1105,7 +1105,7 @@
          MODAL 1: PREVIEW SURAT BALASAN RESMI KEDINASAN (A4 STANDAR DINAS)
          =================================================================== -->
     <div id="modal-surat-balasan" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-10 shadow-2xl border border-slate-200 animate-fade my-8">
+        <div class="surat-modal-wrapper bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-10 shadow-2xl border border-slate-200 animate-fade my-8">
             <div class="flex justify-between items-center pb-4 border-b border-slate-200 mb-6 no-print">
                 <span class="bg-blue-50 text-blue-900 border border-blue-200 text-xs font-bold px-3 py-1 rounded-full uppercase">Dokumen Resmi Kedinasan</span>
                 <div class="flex space-x-2">
@@ -1116,57 +1116,153 @@
                 </div>
             </div>
 
-            <!-- Kop Surat Resmi Disnakertrans Sulsel -->
-            <div class="p-6 bg-white border border-slate-300 text-slate-900 text-xs leading-relaxed font-serif">
-                <div class="text-center pb-3 border-b-2 border-slate-900 font-sans">
-                    <h3 class="font-bold text-sm uppercase tracking-wider text-slate-900">PEMERINTAH PROVINSI SULAWESI SELATAN</h3>
-                    <h2 class="font-extrabold text-base uppercase tracking-tight text-slate-900">DINAS TENAGA KERJA DAN TRANSMIGRASI</h2>
-                    <p class="text-[10px] text-slate-600 font-serif">Jl. Perintis Kemerdekaan No. 69 KM 12 Tamalanrea, Makassar 90245 • Telepon: (0411) 511234 • Email: disnakertrans@sulselprov.go.id</p>
-                </div>
-
-                <div class="flex justify-between items-start mt-6 mb-4 font-sans text-xs">
-                    <div>
-                        <p>Nomor : <strong id="letter-nomor-surat">560/124/DISNAKERTRANS/IX/2026</strong></p>
-                        <p>Lampiran : 1 (satu) Berkas</p>
-                        <p>Perihal : <strong>Persetujuan Pelaksanaan Praktik Kerja Magang</strong></p>
-                    </div>
-                    <div class="text-right">
-                        <p>Makassar, 03 September 2026</p>
+            <!-- Lembar Surat Resmi Disnakertrans Sulsel (Standar Tata Naskah Dinas A4) -->
+            <div class="surat-print-sheet bg-white border border-slate-300 px-8 py-8 sm:px-12 sm:py-10 text-slate-950 text-[12.5px] leading-relaxed" style="font-family: 'Times New Roman', Times, serif;">
+                <!-- Kop Surat Resmi -->
+                <div class="flex items-center gap-4 pb-3 border-b-[3px] border-slate-950 relative">
+                    <img src="logo-sulsel.png" alt="Lambang Provinsi Sulawesi Selatan" class="w-16 h-16 sm:w-20 sm:h-20 object-contain shrink-0">
+                    <div class="flex-1 text-center pr-2 sm:pr-6">
+                        <p class="text-[13px] sm:text-[14px] font-semibold uppercase tracking-wider text-slate-900 leading-tight">PEMERINTAH PROVINSI SULAWESI SELATAN</p>
+                        <h2 class="text-[16px] sm:text-[18.5px] font-bold uppercase tracking-wide text-slate-950 leading-tight mt-0.5">DINAS TENAGA KERJA DAN TRANSMIGRASI</h2>
+                        <p class="text-[10.5px] text-slate-800 mt-1 leading-snug">
+                            Jalan Perintis Kemerdekaan Km. 12 No. 69 Tamalanrea, Makassar 90245<br>
+                            Telepon: (0411) 511234 • Laman: disnakertrans.sulselprov.go.id • Pos-el: disnakertrans@sulselprov.go.id
+                        </p>
                     </div>
                 </div>
+                <div class="border-b border-slate-950 mt-[2px] mb-5"></div>
 
-                <div class="my-4">
-                    <p>Kepada Yth.<br>Pimpinan / Dekan Fakultas Perguruan Tinggi<br><strong><span id="letter-institution">Universitas Negeri Makassar</span></strong><br>di Tempat</p>
+                <!-- Nomor, Sifat, Lampiran, Perihal & Tanggal -->
+                <div class="flex flex-col sm:flex-row justify-between items-start gap-2 mb-5">
+                    <table class="text-[12.5px] leading-snug">
+                        <tbody>
+                            <tr>
+                                <td class="pr-3 align-top w-20">Nomor</td>
+                                <td class="pr-2 align-top">:</td>
+                                <td class="font-semibold" id="letter-nomor-surat">560/124/DISNAKERTRANS/IX/2026</td>
+                            </tr>
+                            <tr>
+                                <td class="pr-3 align-top">Sifat</td>
+                                <td class="pr-2 align-top">:</td>
+                                <td>Penting</td>
+                            </tr>
+                            <tr>
+                                <td class="pr-3 align-top">Lampiran</td>
+                                <td class="pr-2 align-top">:</td>
+                                <td>1 (satu) Berkas</td>
+                            </tr>
+                            <tr>
+                                <td class="pr-3 align-top">Perihal</td>
+                                <td class="pr-2 align-top">:</td>
+                                <td class="font-bold underline" id="letter-perihal">Persetujuan Pelaksanaan Praktik Kerja Magang</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="sm:text-right whitespace-nowrap">
+                        <p id="letter-tanggal">Makassar, 03 September 2026</p>
+                    </div>
                 </div>
 
-                <div class="space-y-3 text-justify font-sans text-xs">
-                    <p>
-                        Menindaklanjuti surat permohonan magang dari perguruan tinggi Saudara dengan rincian data mahasiswa sebagai berikut:
+                <!-- Alamat Tujuan -->
+                <div class="mb-5 leading-snug">
+                    <p>Yth. Pimpinan / Dekan Fakultas</p>
+                    <p class="font-bold" id="letter-institution">Universitas Negeri Makassar</p>
+                    <p>di -</p>
+                    <p class="pl-6">Tempat</p>
+                </div>
+
+                <!-- Isi Surat -->
+                <div class="space-y-3 text-justify">
+                    <p class="indent-8">
+                        Dengan hormat, menindaklanjuti surat permohonan izin pelaksanaan <span id="letter-jenis-kegiatan">Praktik Kerja Magang</span> dari instansi/perguruan tinggi Saudara, bersama ini kami sampaikan bahwa Dinas Tenaga Kerja dan Transmigrasi Provinsi Sulawesi Selatan pada prinsipnya <strong>MENYETUJUI</strong> permohonan tersebut dengan rincian data peserta sebagai berikut:
                     </p>
-                    <div class="bg-slate-50 p-4 border border-slate-200 space-y-1 font-mono text-[11px]">
-                        <p>Nama Lengkap : <strong id="letter-applicant-name">Nurhayani</strong></p>
-                        <p>NIM / Identitas : <strong id="letter-applicant-nim">123456789</strong></p>
-                        <p>Unit Penempatan : <strong id="letter-unit-name">Bidang Penempatan Tenaga Kerja</strong></p>
-                        <p>Jadwal Magang : <strong id="letter-periode">26 Agustus 2026 s/d 27 Oktober 2026</strong></p>
+
+                    <div class="pl-6 sm:pl-8 py-1">
+                        <table class="w-full text-[12.5px] leading-relaxed">
+                            <tbody>
+                                <tr>
+                                    <td class="w-40 align-top py-0.5">Nama Lengkap</td>
+                                    <td class="w-4 align-top py-0.5">:</td>
+                                    <td class="font-bold py-0.5" id="letter-applicant-name">Nurhayani</td>
+                                </tr>
+                                <tr>
+                                    <td class="align-top py-0.5">NIM / Nomor Induk</td>
+                                    <td class="align-top py-0.5">:</td>
+                                    <td class="font-bold py-0.5" id="letter-applicant-nim">123456789</td>
+                                </tr>
+                                <tr>
+                                    <td class="align-top py-0.5">Program Studi</td>
+                                    <td class="align-top py-0.5">:</td>
+                                    <td class="py-0.5" id="letter-major">Manajemen</td>
+                                </tr>
+                                <tr>
+                                    <td class="align-top py-0.5">Asal Instansi</td>
+                                    <td class="align-top py-0.5">:</td>
+                                    <td class="py-0.5" id="letter-institution-body">Universitas Negeri Makassar</td>
+                                </tr>
+                                <tr>
+                                    <td class="align-top py-0.5">Unit Penempatan</td>
+                                    <td class="align-top py-0.5">:</td>
+                                    <td class="font-bold py-0.5" id="letter-unit-name">Bidang Penempatan Tenaga Kerja</td>
+                                </tr>
+                                <tr id="letter-research-row" class="hidden">
+                                    <td class="align-top py-0.5">Judul Penelitian</td>
+                                    <td class="align-top py-0.5">:</td>
+                                    <td class="italic py-0.5" id="letter-research-title">-</td>
+                                </tr>
+                                <tr>
+                                    <td class="align-top py-0.5">Waktu Pelaksanaan</td>
+                                    <td class="align-top py-0.5">:</td>
+                                    <td class="font-bold py-0.5" id="letter-periode">26 Agustus 2026 s.d. 27 Oktober 2026</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
-                    <p>
-                        Dengan ini diberitahukan bahwa permohonan tersebut <strong>DISETUJUI</strong> dan yang bersangkutan dapat mulai melaksanakan kegiatan praktik sesuai jadwal dengan tetap mematuhi tata tertib, etika kedinasan, dan protokol kerja di lingkungan Dinas Tenaga Kerja dan Transmigrasi Provinsi Sulawesi Selatan.
+
+                    <p class="indent-8">
+                        Sehubungan dengan hal tersebut, peserta yang bersangkutan diwajibkan untuk memenuhi ketentuan sebagai berikut:
+                    </p>
+                    <ol class="list-decimal pl-10 space-y-1">
+                        <li>Melapor kepada Sub Bagian Umum / Unit Penempatan pada hari pertama pelaksanaan dengan membawa surat pengantar asli dari instansi/perguruan tinggi;</li>
+                        <li>Mematuhi tata tertib, jam kerja kedinasan, etika aparatur, serta menjaga kerahasiaan data dan informasi di lingkungan Dinas Tenaga Kerja dan Transmigrasi Provinsi Sulawesi Selatan;</li>
+                        <li>Mengisi logbook kegiatan secara berkala dan menyerahkan laporan akhir sebagai syarat penerbitan sertifikat resmi.</li>
+                    </ol>
+
+                    <p class="indent-8">
+                        Demikian surat balasan ini disampaikan untuk dipergunakan sebagaimana mestinya. Atas perhatian dan kerja sama yang baik, diucapkan terima kasih.
                     </p>
                 </div>
 
-                <!-- Kolom Tanda Tangan & QR Code Keabsahan -->
-                <div class="flex justify-between items-end mt-8 pt-4 font-sans">
-                    <div class="text-center">
-                        <div id="letter-qr-container" class="w-20 h-20 bg-white border border-slate-300 p-1 rounded inline-block shadow-sm"></div>
-                        <p class="text-[9px] text-slate-500 font-mono mt-1">ID: <span id="letter-reg-no">MAG-2026-00125</span><br>Tanda Tangan Elektronik Valid</p>
+                <!-- Kolom Tanda Tangan & QR Code Verifikasi Elektronik -->
+                <div class="flex justify-between items-end mt-8 pt-2 gap-6">
+                    <div class="flex items-center gap-2.5 border border-slate-300 bg-slate-50/70 px-3 py-2 rounded max-w-[260px]">
+                        <div id="letter-qr-container" class="w-16 h-16 bg-white border border-slate-200 p-0.5 shrink-0"></div>
+                        <div class="text-[9.5px] leading-tight text-slate-700" style="font-family: 'Inter', sans-serif;">
+                            <p class="font-bold text-slate-900 uppercase">Verifikasi Elektronik</p>
+                            <p class="font-mono text-[9px] text-slate-600 mt-0.5">ID: <span id="letter-reg-no">MAG-2026-00125</span></p>
+                            <p class="mt-0.5">Dokumen sah diterbitkan secara elektronik oleh Disnakertrans Prov. Sulsel.</p>
+                        </div>
                     </div>
-                    <div class="text-right text-xs">
+
+                    <div class="text-left min-w-[230px] leading-snug">
                         <p>Kepala Dinas,</p>
-                        <br><br><br>
-                        <p class="font-bold underline text-slate-900">Dr. Jayadi Nas, S.Sos, M.Si</p>
-                        <p class="text-[11px] text-slate-600">Pangkat: Pembina Utama Muda</p>
-                        <p class="text-[11px] text-slate-600">NIP. 19710501 199803 1 004</p>
+                        <div class="h-14 flex items-center">
+                            <span class="text-[10px] italic text-slate-500 border border-dashed border-slate-300 px-2 py-0.5 rounded">Ditandatangani Secara Elektronik</span>
+                        </div>
+                        <p class="font-bold underline text-slate-950">Dr. Jayadi Nas, S.Sos, M.Si</p>
+                        <p class="text-[11.5px] text-slate-800">Pembina Utama Muda (IV/c)</p>
+                        <p class="text-[11.5px] text-slate-800">NIP. 19710501 199803 1 004</p>
                     </div>
+                </div>
+
+                <!-- Tembusan -->
+                <div class="mt-6 pt-3 border-t border-slate-200 text-[10.5px] text-slate-700 leading-snug">
+                    <p class="font-bold">Tembusan:</p>
+                    <ol class="list-decimal pl-5">
+                        <li>Sekretaris Dinas Tenaga Kerja dan Transmigrasi Provinsi Sulawesi Selatan;</li>
+                        <li>Kepala <span id="letter-tembusan-unit">Bidang Penempatan Tenaga Kerja</span>;</li>
+                        <li>Arsip.</li>
+                    </ol>
                 </div>
             </div>
         </div>

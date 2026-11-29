@@ -698,17 +698,56 @@ function runTrackingSearch() {
 // ==============================================================================
 // 7. SURAT BALASAN RESMI KEDINASAN (MODAL & CETAK)
 // ==============================================================================
+function formatTanggalIndo(dateStr) {
+    if (!dateStr) return '-';
+    const months = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr).trim());
+    if (m) {
+        const day = parseInt(m[3], 10);
+        const monthName = months[parseInt(m[2], 10) - 1] || m[2];
+        return `${day} ${monthName} ${m[1]}`;
+    }
+    return dateStr;
+}
+
 function openSuratModal(regNo = 'MAG-2026-00125') {
     const app = state.applications.find(a => a.registration_number === regNo) || state.applications[0];
     state.currentLetter = app;
 
+    const isRiset = app.type === 'penelitian';
+    const perihalText = isRiset
+        ? 'Persetujuan Pelaksanaan Penelitian / Riset Akademik'
+        : 'Persetujuan Pelaksanaan Praktik Kerja Magang';
+    const jenisText = isRiset
+        ? 'Penelitian / Riset Akademik'
+        : 'Praktik Kerja Magang';
+
     document.getElementById('letter-reg-no').innerText = app.registration_number;
     document.getElementById('letter-nomor-surat').innerText = app.surat_balasan_number || '560/124/DISNAKERTRANS/IX/2026';
+    document.getElementById('letter-perihal').innerText = perihalText;
+    document.getElementById('letter-jenis-kegiatan').innerText = jenisText;
     document.getElementById('letter-applicant-name').innerText = app.applicant_name;
     document.getElementById('letter-applicant-nim').innerText = app.applicant_id_number;
+    document.getElementById('letter-major').innerText = app.major || '-';
     document.getElementById('letter-institution').innerText = app.institution;
+    document.getElementById('letter-institution-body').innerText = app.institution;
     document.getElementById('letter-unit-name').innerText = app.unit_name;
-    document.getElementById('letter-periode').innerText = `${app.start_date} s/d ${app.end_date}`;
+    document.getElementById('letter-tembusan-unit').innerText = app.unit_name;
+    document.getElementById('letter-periode').innerText = `${formatTanggalIndo(app.start_date)} s.d. ${formatTanggalIndo(app.end_date)}`;
+
+    const researchRow = document.getElementById('letter-research-row');
+    const researchTitleEl = document.getElementById('letter-research-title');
+    if (researchRow && researchTitleEl) {
+        if (isRiset && app.research_title) {
+            researchRow.classList.remove('hidden');
+            researchTitleEl.innerText = app.research_title;
+        } else {
+            researchRow.classList.add('hidden');
+        }
+    }
 
     // Generate QR Code untuk surat
     generateQrCode('letter-qr-container', `https://disnakertrans.sulselprov.go.id/verifikasi?doc=${app.surat_balasan_number || '560-124'}`);
@@ -1680,6 +1719,32 @@ function renderPesertaDashboardHeader() {
     const metaEl = document.getElementById('peserta-dash-meta');
     if (nameEl) nameEl.innerText = state.currentUser.name;
     if (metaEl) metaEl.innerText = `NIM: ${state.currentUser.identifier} • ${state.currentUser.institution} • ${state.currentUser.major}`;
+}
+
+function openMySurat() {
+    if (!state.currentUser || state.currentUser.role !== 'peserta') {
+        openSuratModal('MAG-2026-00125');
+        return;
+    }
+    const uEmail = (state.currentUser.email || '').toLowerCase();
+    const uId = (state.currentUser.identifier || '').toLowerCase();
+    const uName = (state.currentUser.name || '').toLowerCase();
+
+    const myApp = state.applications.find(a => {
+        const aEmail = (a.email || '').toLowerCase();
+        const aId = (a.applicant_id_number || '').toLowerCase();
+        const aName = (a.applicant_name || '').toLowerCase();
+        return (uEmail && aEmail && aEmail === uEmail) ||
+               (uId && aId && aId === uId) ||
+               (uName && aName && aName === uName);
+    });
+
+    if (!myApp) {
+        showAlert("Belum ada pengajuan magang atau riset atas nama akun Anda. Silakan ajukan permohonan terlebih dahulu melalui menu Layanan.", "Surat Balasan Belum Tersedia");
+        return;
+    }
+
+    openSuratModal(myApp.registration_number);
 }
 
 function openMyCertificate() {
