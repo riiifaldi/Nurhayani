@@ -129,9 +129,31 @@ class AppState {
         this.logbooks = this.load('disnakertrans_logs', INITIAL_LOGBOOKS);
         this.pesertaAccounts = this.load('disnakertrans_peserta_accounts', []);
         this.currentUser = this.load('disnakertrans_auth_user', null);
+        this.migrateLegacyNames();
         this.currentCert = null;
         this.currentLetter = null;
         this.initSupabase();
+    }
+
+    migrateLegacyNames() {
+        let changed = false;
+        this.applications.forEach(a => {
+            if (a.applicant_name && a.applicant_name.trim().toLowerCase() === 'nurhayani') {
+                a.applicant_name = 'Nurhayani Isra';
+                changed = true;
+            }
+        });
+        this.pesertaAccounts.forEach(acc => {
+            if (acc.name && acc.name.trim().toLowerCase() === 'nurhayani') {
+                acc.name = 'Nurhayani Isra';
+                changed = true;
+            }
+        });
+        if (this.currentUser && this.currentUser.name && this.currentUser.name.trim().toLowerCase() === 'nurhayani') {
+            this.currentUser.name = 'Nurhayani Isra';
+            changed = true;
+        }
+        if (changed) this.save();
     }
 
     load(key, fallback) {
@@ -235,6 +257,7 @@ class AppState {
                     } : null
                 }));
             }
+            this.migrateLegacyNames();
             this.save();
             renderUnitsTable();
             renderAdminTable();
@@ -265,9 +288,15 @@ const state = new AppState();
 // ==============================================================================
 function switchTab(tabId) {
     // Proteksi Login untuk Dashboard Peserta & Panel Admin
-    if (tabId === 'dashboard-admin' && (!state.currentUser || state.currentUser.role !== 'admin')) {
-        openLoginModal('admin');
-        return;
+    if (tabId === 'dashboard-admin') {
+        if (state.currentUser && state.currentUser.role === 'peserta') {
+            showAlert("Fitur Admin tidak tersedia di akun Peserta.", "Akses Dibatasi");
+            return;
+        }
+        if (!state.currentUser || state.currentUser.role !== 'admin') {
+            openLoginModal('admin');
+            return;
+        }
     }
     if (tabId === 'dashboard-peserta' && (!state.currentUser || state.currentUser.role !== 'peserta')) {
         openLoginModal('peserta');
@@ -1731,10 +1760,20 @@ async function logoutUser() {
 function updateAuthNavbarUI() {
     const pesertaLabel = document.getElementById('nav-label-peserta');
     const adminLabel = document.getElementById('nav-label-admin');
+    const adminBtn = document.getElementById('nav-btn-admin');
+    const mobileAdminBtn = document.getElementById('mobile-btn-admin');
+    const isPeserta = state.currentUser && state.currentUser.role === 'peserta';
+
     if (pesertaLabel) {
-        pesertaLabel.innerText = (state.currentUser && state.currentUser.role === 'peserta')
-            ? state.currentUser.name.split(' ')[0]
+        pesertaLabel.innerText = isPeserta
+            ? state.currentUser.name
             : 'Peserta';
+    }
+    if (adminBtn) {
+        adminBtn.classList.toggle('hidden', !!isPeserta);
+    }
+    if (mobileAdminBtn) {
+        mobileAdminBtn.classList.toggle('hidden', !!isPeserta);
     }
     if (adminLabel) {
         adminLabel.innerText = (state.currentUser && state.currentUser.role === 'admin')
