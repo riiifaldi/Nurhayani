@@ -1114,8 +1114,8 @@ function adminApproveApp(regNo) {
         actor: "Admin Disnakertrans"
     });
 
-    if (state.supabaseConfig.client && state.supabaseConfig.isConnected) {
-        state.supabaseConfig.client.from('applications').update({
+    if (state.supabase && state.isSupabaseConnected) {
+        state.supabase.from('applications').update({
             status: 'disetujui',
             surat_balasan_number: app.surat_balasan_number,
             surat_balasan_date: app.surat_balasan_date
