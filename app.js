@@ -829,11 +829,80 @@ function openSuratModal(regNo) {
     // Generate QR Code untuk surat
     generateQrCode('letter-qr-container', `https://disnakertrans.sulselprov.go.id/verifikasi?doc=${app.surat_balasan_number || '560-124'}`);
 
+    const isAdmin = state.currentUser && state.currentUser.role === 'admin';
+    const btnAdminEdit = document.getElementById('btn-admin-edit-nomor-surat');
+    const btnInlineEdit = document.getElementById('btn-inline-edit-nomor');
+    if (btnAdminEdit) {
+        btnAdminEdit.classList.toggle('hidden', !isAdmin);
+    }
+    if (btnInlineEdit) {
+        btnInlineEdit.classList.toggle('hidden', !isAdmin);
+    }
+
     document.getElementById('modal-surat-balasan').classList.remove('hidden');
 }
 
 function closeSuratModal() {
     document.getElementById('modal-surat-balasan').classList.add('hidden');
+}
+
+function adminPromptEditNomorSurat() {
+    if (!state.currentUser || state.currentUser.role !== 'admin') {
+        showAlert("Hanya Admin Disnakertrans yang berhak mengedit nomor surat resmi.", "Akses Dibatasi");
+        return;
+    }
+    const app = state.currentLetter;
+    if (!app) return;
+
+    const now = new Date();
+    const romanMonths = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+    const romanMonth = romanMonths[now.getMonth()];
+    const year = now.getFullYear();
+    const currentNum = app.surat_balasan_number || `560/124/DISNAKERTRANS/${romanMonth}/${year}`;
+
+    const newNumber = prompt(`[WAJIB] Edit Nomor Surat Balasan Resmi untuk ${app.applicant_name}:\n(Format Kedinasan: 560/XXX/DISNAKERTRANS/${romanMonth}/${year})`, currentNum);
+    if (newNumber === null) return;
+    if (!newNumber.trim()) {
+        showAlert("Nomor surat tidak boleh kosong.", "Peringatan");
+        return;
+    }
+
+    app.surat_balasan_number = newNumber.trim();
+    const letterNomorEl = document.getElementById('letter-nomor-surat');
+    if (letterNomorEl) {
+        letterNomorEl.innerText = app.surat_balasan_number;
+    }
+
+    const tglDefault = app.surat_balasan_date || `${year}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const tglBaru = prompt(`Ubah Tanggal Surat Balasan (Format: YYYY-MM-DD):`, tglDefault);
+    if (tglBaru && tglBaru.trim()) {
+        app.surat_balasan_date = tglBaru.trim();
+        const letterTanggalEl = document.getElementById('letter-tanggal');
+        if (letterTanggalEl) {
+            letterTanggalEl.innerText = `Makassar, ${formatTanggalIndo(app.surat_balasan_date)}`;
+        }
+    }
+
+    app.timeline.push({
+        time: new Date().toLocaleString('id-ID', { timeZone: 'Asia/Makassar' }) + ' WITA',
+        title: "Pembaruan Nomor Surat Balasan",
+        note: `Nomor surat balasan resmi diperbarui oleh Admin menjadi: ${app.surat_balasan_number} (Tanggal: ${formatTanggalIndo(app.surat_balasan_date)}).`,
+        actor: state.currentUser.name || "Admin Disnakertrans"
+    });
+
+    if (state.supabase && state.isSupabaseConnected) {
+        state.supabase.from('applications').update({
+            surat_balasan_number: app.surat_balasan_number,
+            surat_balasan_date: app.surat_balasan_date
+        }).eq('registration_number', app.registration_number).then(({ error }) => {
+            if (error) console.error("Supabase update error:", error);
+        });
+    }
+
+    generateQrCode('letter-qr-container', `https://disnakertrans.sulselprov.go.id/verifikasi?doc=${app.surat_balasan_number}`);
+    state.save();
+    renderAdminTable();
+    showAlert(`Nomor surat balasan resmi berhasil diperbarui menjadi:\n${app.surat_balasan_number}`, "Berhasil Disimpan");
 }
 
 // ==============================================================================
@@ -1180,6 +1249,13 @@ function renderAdminTable() {
                 <strong class="text-blue-900 block font-mono text-xs">${a.registration_number}</strong>
                 <span class="font-bold text-slate-900">${a.applicant_name}</span>
                 <span class="text-xs text-slate-500 block uppercase">${a.type}</span>
+                ${a.surat_balasan_number ? `
+                    <div class="mt-1 flex items-center gap-1.5 text-[11px] text-blue-900 font-mono bg-blue-50 px-2 py-0.5 rounded border border-blue-200 w-fit" title="Nomor Surat Balasan Resmi">
+                        <i class="fa-solid fa-file-signature text-blue-700"></i>
+                        <span>${a.surat_balasan_number}</span>
+                        <button onclick="adminEditNomorSurat('${a.registration_number}')" class="text-amber-600 hover:text-amber-800 ml-1 font-bold" title="Edit Nomor Surat Balasan"><i class="fa-solid fa-pen"></i></button>
+                    </div>
+                ` : ''}
             </td>
             <td class="py-4 px-4">
                 <span class="text-slate-800 font-medium">${a.institution}</span>
@@ -1195,6 +1271,14 @@ function renderAdminTable() {
                 <button onclick="openAdminDocModal('${a.registration_number}')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow transition inline-flex items-center gap-1" title="Upload dan kirim file resmi ke peserta">
                     <i class="fa-solid fa-cloud-arrow-up"></i><span>Kirim Dokumen</span>
                 </button>
+                <button onclick="adminEditNomorSurat('${a.registration_number}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-2.5 py-1.5 rounded-lg text-xs transition inline-flex items-center gap-1" title="Edit Nomor Surat Balasan Resmi">
+                    <i class="fa-solid fa-pen-to-square text-amber-600"></i><span>Edit No. Surat</span>
+                </button>
+                ${a.surat_balasan_number ? `
+                    <button onclick="openSuratModal('${a.registration_number}')" class="bg-blue-100 hover:bg-blue-200 text-blue-900 font-bold px-2.5 py-1.5 rounded-lg text-xs transition inline-flex items-center gap-1" title="Lihat Lembar Surat Balasan Resmi">
+                        <i class="fa-solid fa-file-lines text-blue-700"></i><span>Lihat Surat</span>
+                    </button>
+                ` : ''}
                 ${!a.certificate ? `
                     <button onclick="openEvaluationModal('${a.registration_number}')" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow transition">Input Nilai</button>
                 ` : `
@@ -1220,14 +1304,26 @@ function adminApproveApp(regNo) {
     const year = now.getFullYear();
     const yyyyMmDd = `${year}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
+    const defaultNomor = app.surat_balasan_number || `560/${Math.floor(100 + Math.random() * 899)}/DISNAKERTRANS/${romanMonth}/${year}`;
+    const inputNomor = prompt(`[WAJIB] Masukkan Nomor Surat Balasan Resmi Disnakertrans Sulsel untuk ${app.applicant_name}:\n(Format: 560/XXX/DISNAKERTRANS/${romanMonth}/${year})`, defaultNomor);
+
+    if (inputNomor === null) {
+        // Dibatalkan Admin
+        return;
+    }
+    if (!inputNomor.trim()) {
+        showAlert("Persetujuan dibatalkan: Nomor Surat Balasan resmi wajib diisi oleh Admin.", "Nomor Surat Wajib");
+        return;
+    }
+
     app.status = "disetujui";
-    app.surat_balasan_number = `560/${Math.floor(100 + Math.random() * 899)}/DISNAKERTRANS/${romanMonth}/${year}`;
+    app.surat_balasan_number = inputNomor.trim();
     app.surat_balasan_date = yyyyMmDd;
     app.timeline.push({
         time: now.toLocaleString('id-ID', { timeZone: 'Asia/Makassar' }) + ' WITA',
         title: "Permohonan Disetujui Pimpinan",
         note: `Surat balasan resmi telah diterbitkan pada ${formatTanggalIndo(yyyyMmDd)} dengan Nomor: ${app.surat_balasan_number}.`,
-        actor: "Admin Disnakertrans"
+        actor: state.currentUser.name || "Admin Disnakertrans"
     });
 
     if (state.supabase && state.isSupabaseConnected) {
@@ -1242,7 +1338,60 @@ function adminApproveApp(regNo) {
 
     state.save();
     renderAdminTable();
-    showAlert(`Permohonan ${regNo} atas nama ${app.applicant_name} telah disetujui.\nSurat Balasan diterbitkan tanggal ${formatTanggalIndo(yyyyMmDd)}.`, "Persetujuan Berhasil");
+    showAlert(`Permohonan ${regNo} atas nama ${app.applicant_name} telah disetujui.\nNomor Surat Balasan: ${app.surat_balasan_number}\nTanggal: ${formatTanggalIndo(yyyyMmDd)}.`, "Persetujuan Berhasil");
+}
+
+function adminEditNomorSurat(regNo) {
+    if (!state.currentUser || state.currentUser.role !== 'admin') {
+        showAlert("Hanya Admin yang berhak mengedit nomor surat resmi.", "Akses Dibatasi");
+        return;
+    }
+    const app = state.applications.find(a => a.registration_number === regNo);
+    if (!app) return;
+
+    const now = new Date();
+    const romanMonths = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+    const romanMonth = romanMonths[now.getMonth()];
+    const year = now.getFullYear();
+    const currentNum = app.surat_balasan_number || `560/124/DISNAKERTRANS/${romanMonth}/${year}`;
+
+    const newNumber = prompt(`[WAJIB] Edit Nomor Surat Balasan Resmi untuk ${app.applicant_name} (${regNo}):`, currentNum);
+    if (newNumber === null) return;
+    if (!newNumber.trim()) {
+        showAlert("Nomor surat tidak boleh kosong.", "Peringatan");
+        return;
+    }
+
+    app.surat_balasan_number = newNumber.trim();
+    if (!app.surat_balasan_date) {
+        app.surat_balasan_date = `${year}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    const tglDefault = app.surat_balasan_date;
+    const tglBaru = prompt(`Ubah Tanggal Surat Balasan (Format: YYYY-MM-DD):`, tglDefault);
+    if (tglBaru && tglBaru.trim()) {
+        app.surat_balasan_date = tglBaru.trim();
+    }
+
+    app.timeline.push({
+        time: new Date().toLocaleString('id-ID', { timeZone: 'Asia/Makassar' }) + ' WITA',
+        title: "Pembaruan Nomor Surat Balasan",
+        note: `Nomor surat balasan resmi diperbarui oleh Admin menjadi: ${app.surat_balasan_number} (Tanggal: ${formatTanggalIndo(app.surat_balasan_date)}).`,
+        actor: state.currentUser.name || "Admin Disnakertrans"
+    });
+
+    if (state.supabase && state.isSupabaseConnected) {
+        state.supabase.from('applications').update({
+            surat_balasan_number: app.surat_balasan_number,
+            surat_balasan_date: app.surat_balasan_date
+        }).eq('registration_number', app.registration_number).then(({ error }) => {
+            if (error) console.error("Supabase update error:", error);
+        });
+    }
+
+    state.save();
+    renderAdminTable();
+    showAlert(`Nomor surat balasan untuk ${app.applicant_name} berhasil disimpan:\n${app.surat_balasan_number}`, "Berhasil Diperbarui");
 }
 
 function adminRejectApp(regNo) {
@@ -2433,6 +2582,21 @@ function openAdminDocModal(regNo) {
     const suratStatus = document.getElementById('admin-doc-surat-status');
     const certStatus = document.getElementById('admin-doc-cert-status');
 
+    const now = new Date();
+    const romanMonths = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+    const romanMonth = romanMonths[now.getMonth()];
+    const year = now.getFullYear();
+    const yyyyMmDd = `${year}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+    const suratNumInput = document.getElementById('admin-doc-surat-number');
+    const suratDateInput = document.getElementById('admin-doc-surat-date');
+    if (suratNumInput) {
+        suratNumInput.value = app.surat_balasan_number || `560/124/DISNAKERTRANS/${romanMonth}/${year}`;
+    }
+    if (suratDateInput) {
+        suratDateInput.value = app.surat_balasan_date || yyyyMmDd;
+    }
+
     if (app.uploaded_surat_balasan) {
         suratStatus.innerText = `Terupload: ${app.uploaded_surat_balasan.name}`;
         suratStatus.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300";
@@ -2493,6 +2657,18 @@ async function handleAdminUploadDokumen(e) {
 
     let updatedDocs = [];
 
+    const suratNumInput = document.getElementById('admin-doc-surat-number');
+    const suratDateInput = document.getElementById('admin-doc-surat-date');
+    const customSuratNum = suratNumInput ? suratNumInput.value.trim() : '';
+    const customSuratDate = (suratDateInput && suratDateInput.value) ? suratDateInput.value : yyyyMmDd;
+
+    if (customSuratNum) {
+        app.surat_balasan_number = customSuratNum;
+    } else if (!app.surat_balasan_number) {
+        app.surat_balasan_number = `560/${Math.floor(100 + Math.random() * 899)}/DISNAKERTRANS/${romanMonth}/${year}`;
+    }
+    app.surat_balasan_date = customSuratDate;
+
     // 1. Surat Balasan
     if (suratFileInput.files && suratFileInput.files[0]) {
         try {
@@ -2501,22 +2677,16 @@ async function handleAdminUploadDokumen(e) {
             app.uploaded_surat_balasan = {
                 name: file.name,
                 url: dataUrl,
-                uploaded_at: formatTanggalIndo(yyyyMmDd)
+                uploaded_at: formatTanggalIndo(customSuratDate)
             };
             app.status = "disetujui";
-            if (!app.surat_balasan_number) {
-                app.surat_balasan_number = `560/${Math.floor(100 + Math.random() * 899)}/DISNAKERTRANS/${romanMonth}/${year}`;
-            }
-            app.surat_balasan_date = yyyyMmDd;
-            updatedDocs.push(`File Surat Balasan (${file.name})`);
+            updatedDocs.push(`File Surat Balasan (${file.name}) [Nomor: ${app.surat_balasan_number}]`);
         } catch (err) {
             console.warn("Gagal membaca file surat balasan:", err);
         }
-    } else if (sendSuratCheck && !app.surat_balasan_number) {
+    } else if (sendSuratCheck) {
         app.status = "disetujui";
-        app.surat_balasan_number = `560/${Math.floor(100 + Math.random() * 899)}/DISNAKERTRANS/${romanMonth}/${year}`;
-        app.surat_balasan_date = yyyyMmDd;
-        updatedDocs.push(`Surat Balasan Digital resmi (${app.surat_balasan_number})`);
+        updatedDocs.push(`Surat Balasan Digital resmi (Nomor: ${app.surat_balasan_number})`);
     }
 
     // 2. Sertifikat
@@ -2553,7 +2723,17 @@ async function handleAdminUploadDokumen(e) {
             time: now.toLocaleString('id-ID', { timeZone: 'Asia/Makassar' }) + ' WITA',
             title: "Dokumen Resmi Dikirim oleh Admin",
             note: `${updatedDocs.join(' dan ')} telah dikirim dan dapat diakses/diunduh oleh peserta.`,
-            actor: "Admin Disnakertrans"
+            actor: state.currentUser.name || "Admin Disnakertrans"
+        });
+    }
+
+    if (state.supabase && state.isSupabaseConnected) {
+        state.supabase.from('applications').update({
+            status: app.status,
+            surat_balasan_number: app.surat_balasan_number,
+            surat_balasan_date: app.surat_balasan_date
+        }).eq('registration_number', regNo).then(({ error }) => {
+            if (error) console.error("Supabase admin doc update error:", error);
         });
     }
 
