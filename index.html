@@ -153,70 +153,63 @@
                     <button type="button" id="gate-peserta-btn-register" onclick="switchGatePesertaMode('register')" class="font-semibold text-slate-500 hover:text-blue-700 pb-1 -mb-2.5 transition">+ Buat Akun Baru</button>
                 </div>
 
-                <!-- Form Login Peserta (Email, NIM, Nama, Password) -->
-                <form id="gate-form-peserta" onsubmit="handleGatePesertaLogin(event)" class="space-y-3 text-xs">
-                    <div>
-                        <label class="block font-bold text-slate-700 uppercase mb-1">Nama Lengkap *</label>
-                        <input type="text" id="gate-peserta-nama" required placeholder="Contoh: Nurhayani" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-700 uppercase mb-1">NIM / Nomor Induk *</label>
-                        <input type="text" id="gate-peserta-nim" required placeholder="Contoh: 123456789" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
-                    </div>
+                <!-- Form Login Peserta (Hanya Email & Password) -->
+                <form id="gate-form-peserta" onsubmit="handleGatePesertaLogin(event)" class="space-y-3.5 text-xs">
                     <div>
                         <label class="block font-bold text-slate-700 uppercase mb-1">Email *</label>
                         <input type="email" id="gate-peserta-email" required placeholder="nama@mahasiswa.ac.id" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
                     </div>
                     <div>
                         <label class="block font-bold text-slate-700 uppercase mb-1">Password *</label>
-                        <input type="password" id="gate-peserta-pass" required minlength="4" placeholder="Minimal 4 karakter" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
+                        <div class="relative">
+                            <input type="password" id="gate-peserta-pass" required minlength="4" placeholder="Masukkan password Anda" class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-3.5 pr-10 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
+                            <button type="button" onclick="togglePasswordVisibility('gate-peserta-pass', this)" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700 focus:outline-none" aria-label="Tampilkan atau sembunyikan password">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
                     </div>
-                    <button type="submit" class="w-full bg-sulsel-navy hover:bg-sulsel-dark text-white font-bold py-3 rounded-xl shadow transition mt-2">
+                    <div class="p-3 bg-blue-50 rounded-xl border border-blue-200 text-blue-900 text-[11px] leading-relaxed">
+                        Belum punya akun? Silakan klik <strong>+ Buat Akun Baru</strong> terlebih dahulu.
+                    </div>
+                    <button type="submit" class="w-full bg-sulsel-navy hover:bg-sulsel-dark text-white font-bold py-3 rounded-xl shadow transition mt-1">
                         Masuk ke Portal Layanan
                     </button>
                     <p class="text-center text-[11px] text-slate-500 pt-1">
-                        Belum punya akun? <button type="button" onclick="switchGatePesertaMode('register')" class="text-blue-700 font-bold hover:underline">Buat Akun Peserta</button>
+                        Belum punya akun? <button type="button" onclick="switchGatePesertaMode('register')" class="text-blue-700 font-bold hover:underline">Buat Akun Terlebih Dahulu</button>
                     </p>
                 </form>
 
-                <!-- Form Buat Akun Peserta -->
+                <!-- Form Buat Akun Peserta (Email, Nama, NIM, Asal Instansi, Password wajib diisi) -->
                 <form id="gate-form-peserta-register" onsubmit="handleGatePesertaRegister(event)" class="space-y-3 text-xs hidden">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block font-bold text-slate-700 uppercase mb-1">Nama Lengkap *</label>
-                            <input type="text" id="gate-reg-nama" required placeholder="Nama lengkap" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
-                        </div>
-                        <div>
-                            <label class="block font-bold text-slate-700 uppercase mb-1">NIM / Nomor Induk *</label>
-                            <input type="text" id="gate-reg-nim" required placeholder="NIM" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
-                        </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 uppercase mb-1">Email *</label>
+                        <input type="email" id="gate-reg-email" required placeholder="nama@mahasiswa.ac.id" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 uppercase mb-1">Nama Lengkap *</label>
+                        <input type="text" id="gate-reg-nama" required placeholder="Contoh: Nurhayani" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block font-bold text-slate-700 uppercase mb-1">Universitas *</label>
-                            <input type="text" id="gate-reg-univ" required placeholder="Contoh: UNM / Unhas" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
+                            <label class="block font-bold text-slate-700 uppercase mb-1">NIM / Nomor Induk *</label>
+                            <input type="text" id="gate-reg-nim" required placeholder="Contoh: 123456789" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
                         </div>
                         <div>
-                            <label class="block font-bold text-slate-700 uppercase mb-1">Program Studi *</label>
-                            <input type="text" id="gate-reg-prodi" required placeholder="Contoh: Informatika" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
+                            <label class="block font-bold text-slate-700 uppercase mb-1">Asal Instansi *</label>
+                            <input type="text" id="gate-reg-univ" required placeholder="Contoh: Universitas Hasanuddin" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
                         </div>
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-700 uppercase mb-1">Email *</label>
-                        <input type="email" id="gate-reg-email" required placeholder="nama@mahasiswa.ac.id" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block font-bold text-slate-700 uppercase mb-1">Password *</label>
-                            <input type="password" id="gate-reg-pass" required minlength="4" placeholder="Min. 4 karakter" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
-                        </div>
-                        <div>
-                            <label class="block font-bold text-slate-700 uppercase mb-1">Konfirmasi Password *</label>
-                            <input type="password" id="gate-reg-pass-confirm" required minlength="4" placeholder="Ulangi password" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
+                        <label class="block font-bold text-slate-700 uppercase mb-1">Password *</label>
+                        <div class="relative">
+                            <input type="password" id="gate-reg-pass" required minlength="4" placeholder="Minimal 4 karakter" class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-3.5 pr-10 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-blue-700">
+                            <button type="button" onclick="togglePasswordVisibility('gate-reg-pass', this)" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700 focus:outline-none" aria-label="Tampilkan atau sembunyikan password">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
                         </div>
                     </div>
                     <button type="submit" class="w-full bg-blue-700 hover:bg-blue-600 text-white font-bold py-3 rounded-xl shadow transition mt-1">
-                        Buat Akun &amp; Masuk
+                        Buat Akun
                     </button>
                     <p class="text-center text-[11px] text-slate-500 pt-1">
                         Sudah punya akun? <button type="button" onclick="switchGatePesertaMode('login')" class="text-blue-700 font-bold hover:underline">Masuk di sini</button>
@@ -232,7 +225,12 @@
                 </div>
                 <div>
                     <label class="block font-bold text-slate-700 uppercase mb-1">Password *</label>
-                    <input type="password" id="gate-admin-pass" required placeholder="Masukkan kata sandi admin" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    <div class="relative">
+                        <input type="password" id="gate-admin-pass" required placeholder="Masukkan kata sandi admin" class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-3.5 pr-10 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-slate-900">
+                        <button type="button" onclick="togglePasswordVisibility('gate-admin-pass', this)" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700 focus:outline-none" aria-label="Tampilkan atau sembunyikan password">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
                 </div>
                 <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-amber-900 text-[11px] leading-relaxed">
                     <strong>Akun Admin:</strong> <code>admin@disnaker.sulsel.go.id</code> &bull; Password: <code>admin123</code>
@@ -941,7 +939,7 @@
                                 <span class="flex items-center"><i class="fa-solid fa-file-contract mr-2"></i> Surat Balasan Keterangan</span>
                                 <i class="fa-solid fa-eye"></i>
                             </button>
-                            <button onclick="openCertificateModal('MAG-2026-00125')" class="w-full bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold p-3.5 rounded-xl text-xs flex items-center justify-between border border-amber-200 transition">
+                            <button onclick="openMyCertificate()" class="w-full bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold p-3.5 rounded-xl text-xs flex items-center justify-between border border-amber-200 transition">
                                 <span class="flex items-center"><i class="fa-solid fa-award mr-2"></i> Sertifikat & Transkrip Nilai</span>
                                 <i class="fa-solid fa-chevron-right"></i>
                             </button>
@@ -1484,70 +1482,60 @@
                     <button type="button" id="modal-peserta-btn-register" onclick="switchModalPesertaMode('register')" class="font-semibold text-slate-500 hover:text-blue-700 pb-1 -mb-2.5 transition">+ Buat Akun Baru</button>
                 </div>
 
-                <!-- Form Login Peserta -->
-                <form id="form-login-peserta" onsubmit="handlePesertaLogin(event)" class="space-y-3 text-xs">
-                    <div>
-                        <label class="block font-bold text-slate-700 uppercase mb-1">Nama Lengkap *</label>
-                        <input type="text" id="login-peserta-nama" required placeholder="Contoh: Nurhayani" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-900">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-700 uppercase mb-1">NIM / Nomor Induk *</label>
-                        <input type="text" id="login-peserta-id" required placeholder="Contoh: 123456789" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-900">
-                    </div>
+                <!-- Form Login Peserta (Hanya Email & Password) -->
+                <form id="form-login-peserta" onsubmit="handlePesertaLogin(event)" class="space-y-3.5 text-xs">
                     <div>
                         <label class="block font-bold text-slate-700 uppercase mb-1">Email *</label>
                         <input type="email" id="login-peserta-email" required placeholder="nama@mahasiswa.ac.id" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-900">
                     </div>
                     <div>
                         <label class="block font-bold text-slate-700 uppercase mb-1">Password *</label>
-                        <input type="password" id="login-peserta-pass" required minlength="4" placeholder="Minimal 4 karakter" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-900">
+                        <div class="relative">
+                            <input type="password" id="login-peserta-pass" required minlength="4" placeholder="Masukkan password Anda" class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-3.5 pr-10 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-900">
+                            <button type="button" onclick="togglePasswordVisibility('login-peserta-pass', this)" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700 focus:outline-none" aria-label="Tampilkan atau sembunyikan password">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
                     </div>
                     <button type="submit" class="w-full bg-blue-700 hover:bg-blue-600 text-white font-bold py-3 rounded-xl shadow transition">
                         Masuk sebagai Peserta
                     </button>
                     <p class="text-center text-[11px] text-slate-500 pt-1">
-                        Belum punya akun? <button type="button" onclick="switchModalPesertaMode('register')" class="text-blue-700 font-bold hover:underline">Buat Akun Peserta</button>
+                        Belum punya akun? <button type="button" onclick="switchModalPesertaMode('register')" class="text-blue-700 font-bold hover:underline">Buat Akun Terlebih Dahulu</button>
                     </p>
                 </form>
 
-                <!-- Form Buat Akun Peserta -->
+                <!-- Form Buat Akun Peserta (Email, Nama, NIM, Asal Instansi, Password wajib diisi) -->
                 <form id="form-register-peserta" onsubmit="handleModalPesertaRegister(event)" class="space-y-3 text-xs hidden">
+                    <div>
+                        <label class="block font-bold text-slate-700 uppercase mb-1">Email *</label>
+                        <input type="email" id="modal-reg-email" required placeholder="nama@mahasiswa.ac.id" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 font-medium">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 uppercase mb-1">Nama Lengkap *</label>
+                        <input type="text" id="modal-reg-nama" required placeholder="Nama lengkap" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 font-medium">
+                    </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block font-bold text-slate-700 uppercase mb-1">Nama Lengkap *</label>
-                            <input type="text" id="modal-reg-nama" required placeholder="Nama lengkap" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium">
-                        </div>
                         <div>
                             <label class="block font-bold text-slate-700 uppercase mb-1">NIM / Nomor Induk *</label>
                             <input type="text" id="modal-reg-nim" required placeholder="NIM" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium">
                         </div>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block font-bold text-slate-700 uppercase mb-1">Universitas *</label>
-                            <input type="text" id="modal-reg-univ" required placeholder="Contoh: UNM / Unhas" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium">
-                        </div>
-                        <div>
-                            <label class="block font-bold text-slate-700 uppercase mb-1">Program Studi *</label>
-                            <input type="text" id="modal-reg-prodi" required placeholder="Contoh: Informatika" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium">
+                            <label class="block font-bold text-slate-700 uppercase mb-1">Asal Instansi *</label>
+                            <input type="text" id="modal-reg-univ" required placeholder="Contoh: Universitas Hasanuddin" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium">
                         </div>
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-700 uppercase mb-1">Email *</label>
-                        <input type="email" id="modal-reg-email" required placeholder="nama@mahasiswa.ac.id" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium">
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block font-bold text-slate-700 uppercase mb-1">Password *</label>
-                            <input type="password" id="modal-reg-pass" required minlength="4" placeholder="Min. 4 karakter" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium">
-                        </div>
-                        <div>
-                            <label class="block font-bold text-slate-700 uppercase mb-1">Konfirmasi Password *</label>
-                            <input type="password" id="modal-reg-pass-confirm" required minlength="4" placeholder="Ulangi password" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-medium">
+                        <label class="block font-bold text-slate-700 uppercase mb-1">Password *</label>
+                        <div class="relative">
+                            <input type="password" id="modal-reg-pass" required minlength="4" placeholder="Minimal 4 karakter" class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-3.5 pr-10 py-2 font-medium">
+                            <button type="button" onclick="togglePasswordVisibility('modal-reg-pass', this)" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700 focus:outline-none" aria-label="Tampilkan atau sembunyikan password">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
                         </div>
                     </div>
                     <button type="submit" class="w-full bg-blue-700 hover:bg-blue-600 text-white font-bold py-3 rounded-xl shadow transition">
-                        Buat Akun &amp; Masuk
+                        Buat Akun
                     </button>
                     <p class="text-center text-[11px] text-slate-500 pt-1">
                         Sudah punya akun? <button type="button" onclick="switchModalPesertaMode('login')" class="text-blue-700 font-bold hover:underline">Masuk di sini</button>
@@ -1563,7 +1551,12 @@
                 </div>
                 <div>
                     <label class="block font-bold text-slate-700 uppercase mb-1">Kata Sandi</label>
-                    <input type="password" id="login-admin-pass" required placeholder="Masukkan kata sandi admin" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    <div class="relative">
+                        <input type="password" id="login-admin-pass" required placeholder="Masukkan kata sandi admin" class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-3.5 pr-10 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-slate-900">
+                        <button type="button" onclick="togglePasswordVisibility('login-admin-pass', this)" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700 focus:outline-none" aria-label="Tampilkan atau sembunyikan password">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
                 </div>
                 <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-amber-900 text-[11px] leading-relaxed">
                     <strong>Akun Default Admin:</strong> <code>admin@disnaker.sulsel.go.id</code> &bull; Sandi: <code>admin123</code> (Terintegrasi dengan Supabase Auth jika user terdaftar di Supabase).

@@ -10,6 +10,7 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 -- ------------------------------------------------------------------------------
 -- 1. TABEL: units (Daftar Unit Kerja & Kuota Magang)
 -- ------------------------------------------------------------------------------
+DROP TABLE IF EXISTS public.peserta_accounts CASCADE;
 DROP TABLE IF EXISTS public.certificates CASCADE;
 DROP TABLE IF EXISTS public.evaluations CASCADE;
 DROP TABLE IF EXISTS public.logbooks CASCADE;
@@ -17,6 +18,19 @@ DROP TABLE IF EXISTS public.application_timeline CASCADE;
 DROP TABLE IF EXISTS public.feedbacks CASCADE;
 DROP TABLE IF EXISTS public.applications CASCADE;
 DROP TABLE IF EXISTS public.units CASCADE;
+
+-- ------------------------------------------------------------------------------
+-- 0. TABEL: peserta_accounts (Akun Terdaftar Peserta Magang & Riset)
+-- ------------------------------------------------------------------------------
+CREATE TABLE public.peserta_accounts (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    name VARCHAR(255) NOT NULL,
+    nim VARCHAR(50) UNIQUE NOT NULL,
+    institution VARCHAR(255) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    password TEXT NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
 
 CREATE TABLE public.units (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -203,6 +217,7 @@ EXECUTE FUNCTION public.fn_sync_unit_quota();
 -- ==============================================================================
 -- ROW LEVEL SECURITY (RLS) POLICIES
 -- ==============================================================================
+ALTER TABLE public.peserta_accounts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.units ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.applications ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.application_timeline ENABLE ROW LEVEL SECURITY;
@@ -210,6 +225,10 @@ ALTER TABLE public.logbooks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.evaluations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.certificates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.feedbacks ENABLE ROW LEVEL SECURITY;
+
+-- 0. Peserta Accounts: Publik dapat mendaftar dan memverifikasi login
+CREATE POLICY "Public Read Peserta Accounts" ON public.peserta_accounts FOR SELECT USING (true);
+CREATE POLICY "Public Insert Peserta Accounts" ON public.peserta_accounts FOR INSERT WITH CHECK (true);
 
 -- 1. Units: Publik dapat membaca data unit & kuota
 CREATE POLICY "Public Read Units" ON public.units FOR SELECT USING (true);
@@ -224,11 +243,13 @@ CREATE POLICY "Admin Update Applications" ON public.applications FOR UPDATE USIN
 CREATE POLICY "Public Read Timeline" ON public.application_timeline FOR SELECT USING (true);
 CREATE POLICY "Insert Timeline" ON public.application_timeline FOR INSERT WITH CHECK (true);
 
--- 4. Certificates: Terbuka untuk publik (Verifikasi QR Code)
+-- 4. Certificates: Terbuka untuk publik (Verifikasi QR Code) & Admin dapat menerbitkan
 CREATE POLICY "Public Verify Certificates" ON public.certificates FOR SELECT USING (true);
+CREATE POLICY "Admin Issue Certificates" ON public.certificates FOR INSERT WITH CHECK (true);
 
--- 5. Evaluations: Terbuka untuk pengecekan sertifikat
+-- 5. Evaluations: Terbuka untuk pengecekan sertifikat & Admin dapat mengisi nilai
 CREATE POLICY "Public Read Evaluations" ON public.evaluations FOR SELECT USING (true);
+CREATE POLICY "Admin Write Evaluations" ON public.evaluations FOR INSERT WITH CHECK (true);
 
 -- 6. Logbooks & Feedbacks
 CREATE POLICY "Public Read Write Logbooks" ON public.logbooks FOR ALL USING (true);
@@ -238,6 +259,11 @@ CREATE POLICY "Public Read Feedbacks" ON public.feedbacks FOR SELECT USING (true
 -- ==============================================================================
 -- SEED DATA RESMI DISNAKERTRANS SULSEL
 -- ==============================================================================
+
+-- 0. Akun Peserta Contoh (Nurhayani)
+INSERT INTO public.peserta_accounts (name, nim, institution, email, password) VALUES
+('Nurhayani', '123456789', 'Universitas Negeri Makassar', 'nurhayani@student.unm.ac.id', '123456789')
+ON CONFLICT (email) DO NOTHING;
 
 -- 1. Unit Kerja
 INSERT INTO public.units (id, code, name, sub_name, description, quota, filled, status) VALUES

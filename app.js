@@ -182,6 +182,14 @@ class AppState {
     async syncFromSupabase() {
         if (!this.supabase) return;
         try {
+            const { data: accData, error: accErr } = await this.supabase.from('peserta_accounts').select('*');
+            if (!accErr && accData && accData.length > 0) {
+                accData.forEach(remoteAcc => {
+                    const exists = this.pesertaAccounts.find(l => l.email.toLowerCase() === remoteAcc.email.toLowerCase());
+                    if (!exists) this.pesertaAccounts.push(remoteAcc);
+                });
+            }
+
             const { data: unitsData, error: uErr } = await this.supabase.from('units').select('*');
             if (!uErr && unitsData && unitsData.length > 0) {
                 this.units = unitsData;
@@ -283,12 +291,31 @@ function switchTab(tabId) {
     }
 
     if (tabId === 'unit-kuota') renderUnitsTable();
+    if (tabId === 'formulir-magang' || tabId === 'formulir-riset') prefillApplicationForms();
     if (tabId === 'dashboard-admin') {
         renderAdminUnitsTable();
         renderAdminTable();
     }
     if (tabId === 'dashboard-peserta') renderPesertaDashboardHeader();
     if (tabId === 'sertifikat') renderCertificatesList();
+}
+
+function prefillApplicationForms() {
+    if (!state.currentUser || state.currentUser.role !== 'peserta') return;
+    const { name, identifier, institution } = state.currentUser;
+    const mNama = document.getElementById('m-nama');
+    const mNim = document.getElementById('m-nim');
+    const mUniv = document.getElementById('m-univ');
+    if (mNama && !mNama.value) mNama.value = name || '';
+    if (mNim && !mNim.value) mNim.value = identifier || '';
+    if (mUniv && !mUniv.value) mUniv.value = institution || '';
+
+    const rNama = document.getElementById('r-nama');
+    const rNim = document.getElementById('r-nim');
+    const rUniv = document.getElementById('r-univ');
+    if (rNama && !rNama.value) rNama.value = name || '';
+    if (rNim && !rNim.value) rNim.value = identifier || '';
+    if (rUniv && !rUniv.value) rUniv.value = institution || '';
 }
 
 function toggleMobileMenu() {
@@ -453,6 +480,7 @@ function handleMagangSubmit(e) {
         faculty: fakultas,
         major: prodi,
         phone: hp,
+        email: state.currentUser?.email || '',
         advisor_name: dosen,
         start_date: startDate,
         end_date: endDate,
@@ -482,6 +510,7 @@ function handleMagangSubmit(e) {
             faculty: fakultas,
             major: prodi,
             phone: hp,
+            email: state.currentUser?.email || '',
             advisor_name: dosen,
             start_date: startDate,
             end_date: endDate,
@@ -526,6 +555,7 @@ function handleRisetSubmit(e) {
         faculty: "Ekonomi / Terkait",
         major: prodi,
         phone: hp,
+        email: state.currentUser?.email || '',
         start_date: startDate,
         end_date: endDate,
         research_title: judul,
@@ -870,7 +900,34 @@ function renderCertificatesList() {
     if (!container) return;
     container.innerHTML = '';
 
-    const validCerts = state.applications.filter(a => a.certificate);
+    let validCerts = state.applications.filter(a => a.certificate);
+
+    // Jika masuk sebagai Peserta, hanya tampilkan sertifikat miliknya sendiri
+    if (state.currentUser && state.currentUser.role === 'peserta') {
+        const uEmail = (state.currentUser.email || '').toLowerCase();
+        const uNim = (state.currentUser.identifier || '').trim();
+        const uName = (state.currentUser.name || '').toLowerCase();
+
+        validCerts = validCerts.filter(a =>
+            (uEmail && a.email && a.email.toLowerCase() === uEmail) ||
+            (uNim && a.applicant_id_number === uNim) ||
+            (uName && a.applicant_name && a.applicant_name.toLowerCase() === uName)
+        );
+    }
+
+    if (validCerts.length === 0) {
+        container.innerHTML = `
+            <div class="col-span-full bg-white rounded-3xl p-10 border border-slate-200 text-center shadow-sm">
+                <div class="w-14 h-14 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-3">
+                    <i class="fa-solid fa-award"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-base">Belum Ada Sertifikat untuk Akun Anda</h3>
+                <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">
+                    Sertifikat akan muncul secara otomatis di sini setelah Anda menyelesaikan kegiatan dan Admin Disnakertrans memberikan penilaian.
+                </p>
+            </div>`;
+        return;
+    }
 
     validCerts.forEach(a => {
         const card = document.createElement('div');
@@ -995,6 +1052,10 @@ function adminRejectApp(regNo) {
 }
 
 function openEvaluationModal(regNo) {
+    if (!state.currentUser || state.currentUser.role !== 'admin') {
+        showAlert("Hanya Admin Disnaker yang berhak memberikan nilai dan menerbitkan sertifikat.", "Akses Dibatasi");
+        return;
+    }
     const app = state.applications.find(a => a.registration_number === regNo);
     if (!app) return;
 
@@ -1009,6 +1070,10 @@ function closeEvaluationModal() {
 
 function submitEvaluationAndIssueCertificate(e) {
     e.preventDefault();
+    if (!state.currentUser || state.currentUser.role !== 'admin') {
+        showAlert("Hanya Admin Disnaker yang berhak memberikan nilai.", "Akses Ditolak");
+        return;
+    }
     const regNo = document.getElementById('eval-modal-reg-no').value;
     const app = state.applications.find(a => a.registration_number === regNo);
     if (!app) return;
@@ -1263,10 +1328,45 @@ function switchModalPesertaMode(mode) {
     }
 }
 
-async function processPesertaRegister(nama, nim, univ, prodi, email, password, confirmPassword) {
-    if (password !== confirmPassword) {
-        showAlert("Konfirmasi password tidak cocok. Silakan periksa kembali.", "Password Tidak Cocok");
+function togglePasswordVisibility(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const icon = btn ? btn.querySelector('i') : null;
+    if (input.type === 'password') {
+        input.type = 'text';
+        if (icon) {
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        }
+    } else {
+        input.type = 'password';
+        if (icon) {
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+}
+
+async function processPesertaRegister(email, nama, nim, instansi, password) {
+    if (!email || !nama || !nim || !instansi || !password) {
+        showAlert("Harap lengkapi Email, Nama Lengkap, NIM, Asal Instansi, dan Password.", "Data Wajib Diisi");
         return false;
+    }
+
+    // Cek duplikat lokal maupun di Supabase
+    if (state.supabase) {
+        try {
+            const { data: existingRemote } = await state.supabase
+                .from('peserta_accounts')
+                .select('email, nim')
+                .or(`email.eq.${email},nim.eq.${nim}`);
+            if (existingRemote && existingRemote.length > 0) {
+                showAlert("Email atau NIM ini sudah terdaftar di database. Silakan langsung masuk.", "Akun Sudah Terdaftar");
+                return false;
+            }
+        } catch (err) {
+            console.warn("Cek duplikat Supabase fallback lokal:", err);
+        }
     }
 
     const exists = state.pesertaAccounts.find(acc =>
@@ -1277,146 +1377,164 @@ async function processPesertaRegister(nama, nim, univ, prodi, email, password, c
         return false;
     }
 
-    if (state.supabase && email.includes('@')) {
-        try {
-            await state.supabase.auth.signUp({
-                email,
-                password,
-                options: { data: { full_name: nama, nim: nim, institution: univ, major: prodi, role: 'peserta' } }
-            });
-        } catch (err) {
-            console.warn("Supabase signUp fallback ke penyimpanan lokal:", err);
-        }
-    }
-
     const newAccount = {
-        id: 'usr-' + Date.now(),
+        id: (crypto && crypto.randomUUID) ? crypto.randomUUID() : 'usr-' + Date.now(),
         name: nama,
         nim: nim,
-        institution: univ,
-        major: prodi,
+        institution: instansi,
         email: email,
         password: password,
         created_at: new Date().toISOString()
     };
 
+    // Simpan ke database Supabase (tabel peserta_accounts & Supabase Auth)
+    if (state.supabase) {
+        try {
+            await state.supabase.from('peserta_accounts').insert([{
+                name: nama,
+                nim: nim,
+                institution: instansi,
+                email: email,
+                password: password
+            }]);
+            await state.supabase.auth.signUp({
+                email,
+                password,
+                options: { data: { full_name: nama, nim: nim, institution: instansi, role: 'peserta' } }
+            });
+        } catch (err) {
+            console.warn("Supabase insert peserta_accounts fallback lokal:", err);
+        }
+    }
+
     state.pesertaAccounts.push(newAccount);
-    state.currentUser = {
-        role: 'peserta',
-        name: nama,
-        identifier: nim,
-        email: email,
-        regNo: '-',
-        institution: univ,
-        major: prodi,
-        status: 'terdaftar'
-    };
     state.save();
-    updateAuthNavbarUI();
     return true;
 }
 
 async function handleGatePesertaRegister(e) {
     e.preventDefault();
+    const email = document.getElementById('gate-reg-email').value.trim();
     const nama = document.getElementById('gate-reg-nama').value.trim();
     const nim = document.getElementById('gate-reg-nim').value.trim();
-    const univ = document.getElementById('gate-reg-univ').value.trim();
-    const prodi = document.getElementById('gate-reg-prodi').value.trim();
-    const email = document.getElementById('gate-reg-email').value.trim();
+    const instansi = document.getElementById('gate-reg-univ').value.trim();
     const pass = document.getElementById('gate-reg-pass').value.trim();
-    const confirm = document.getElementById('gate-reg-pass-confirm').value.trim();
 
-    const ok = await processPesertaRegister(nama, nim, univ, prodi, email, pass, confirm);
+    const ok = await processPesertaRegister(email, nama, nim, instansi, pass);
     if (!ok) return;
 
-    document.getElementById('auth-gate-screen').classList.add('hidden');
     e.target.reset();
-    switchTab('beranda');
-    showAlert(`Selamat datang, ${nama}! Akun peserta Anda berhasil dibuat dan sudah masuk ke portal.`, "Akun Berhasil Dibuat");
+    switchGatePesertaMode('login');
+    const loginEmailEl = document.getElementById('gate-peserta-email');
+    const loginPassEl = document.getElementById('gate-peserta-pass');
+    if (loginEmailEl) loginEmailEl.value = email;
+    if (loginPassEl) loginPassEl.value = '';
+    showAlert(`Akun atas nama ${nama} (${instansi}) berhasil dibuat dan disimpan ke database!\n\nSilakan masukkan ulang Email dan Password Anda untuk masuk.`, "Akun Berhasil Dibuat");
 }
 
 async function handleModalPesertaRegister(e) {
     e.preventDefault();
+    const email = document.getElementById('modal-reg-email').value.trim();
     const nama = document.getElementById('modal-reg-nama').value.trim();
     const nim = document.getElementById('modal-reg-nim').value.trim();
-    const univ = document.getElementById('modal-reg-univ').value.trim();
-    const prodi = document.getElementById('modal-reg-prodi').value.trim();
-    const email = document.getElementById('modal-reg-email').value.trim();
+    const instansi = document.getElementById('modal-reg-univ').value.trim();
     const pass = document.getElementById('modal-reg-pass').value.trim();
-    const confirm = document.getElementById('modal-reg-pass-confirm').value.trim();
 
-    const ok = await processPesertaRegister(nama, nim, univ, prodi, email, pass, confirm);
+    const ok = await processPesertaRegister(email, nama, nim, instansi, pass);
     if (!ok) return;
 
-    closeLoginModal();
-    const authGate = document.getElementById('auth-gate-screen');
-    if (authGate) authGate.classList.add('hidden');
     e.target.reset();
-    switchTab('dashboard-peserta');
-    showAlert(`Selamat datang, ${nama}! Akun peserta Anda berhasil dibuat.`, "Akun Berhasil Dibuat");
+    switchModalPesertaMode('login');
+    const loginEmailEl = document.getElementById('login-peserta-email');
+    const loginPassEl = document.getElementById('login-peserta-pass');
+    if (loginEmailEl) loginEmailEl.value = email;
+    if (loginPassEl) loginPassEl.value = '';
+    showAlert(`Akun atas nama ${nama} berhasil dibuat dan disimpan ke database!\n\nSilakan masukkan ulang Email dan Password Anda untuk masuk.`, "Akun Berhasil Dibuat");
 }
 
-async function processPesertaAuth(nama, nim, email, password) {
-    if (!nama || !nim || !email || !password) {
-        showAlert("Harap lengkapi Nama, NIM, Email, dan Password.", "Data Belum Lengkap");
+async function processPesertaAuth(email, password) {
+    if (!email || !password) {
+        showAlert("Harap masukkan Email dan Password.", "Data Belum Lengkap");
         return false;
     }
 
-    // 1. Cek di daftar akun peserta yang dibuat
-    const registeredAcc = state.pesertaAccounts.find(acc =>
-        (acc.email.toLowerCase() === email.toLowerCase() || acc.nim === nim) &&
-        acc.password === password
+    // 1. Cek di daftar akun peserta lokal
+    let registeredAcc = state.pesertaAccounts.find(acc =>
+        acc.email.toLowerCase() === email.toLowerCase() && acc.password === password
     );
 
-    // 2. Cek Supabase Auth jika terhubung
-    let supabaseAuthed = false;
-    if (state.supabase && email.includes('@')) {
+    // 2. Jika tidak ketemu lokal & Supabase aktif, cek langsung ke tabel peserta_accounts Supabase
+    if (!registeredAcc && state.supabase) {
         try {
-            const { data, error } = await state.supabase.auth.signInWithPassword({ email, password });
-            if (!error && data?.user) supabaseAuthed = true;
+            const { data, error } = await state.supabase
+                .from('peserta_accounts')
+                .select('*')
+                .eq('email', email)
+                .eq('password', password)
+                .maybeSingle();
+            if (!error && data) {
+                registeredAcc = data;
+                if (!state.pesertaAccounts.find(a => a.email.toLowerCase() === data.email.toLowerCase())) {
+                    state.pesertaAccounts.push(data);
+                }
+            }
         } catch (err) {
-            console.warn("Supabase auth peserta fallback:", err);
+            console.warn("Query peserta_accounts Supabase gagal:", err);
         }
     }
 
-    // 3. Cocokkan dengan data pengajuan yang ada (contoh: Nurhayani)
-    const matchedApp = state.applications.find(a =>
-        a.applicant_id_number === nim ||
-        (a.email && a.email.toLowerCase() === email.toLowerCase())
-    );
+    // 3. Cek juga Supabase Auth (jika sudah terdaftar di Auth)
+    if (!registeredAcc && state.supabase && email.includes('@')) {
+        try {
+            const { data, error } = await state.supabase.auth.signInWithPassword({ email, password });
+            if (!error && data?.user) {
+                const meta = data.user.user_metadata || {};
+                registeredAcc = {
+                    name: meta.full_name || email.split('@')[0],
+                    nim: meta.nim || '-',
+                    institution: meta.institution || 'Perguruan Tinggi Terdaftar',
+                    email: email
+                };
+            }
+        } catch (err) {
+            console.warn("Supabase auth peserta:", err);
+        }
+    }
 
-    // Jika ada akun terdaftar yang password-nya salah
-    const accountWithEmailOrNim = state.pesertaAccounts.find(acc =>
-        acc.email.toLowerCase() === email.toLowerCase() || acc.nim === nim
-    );
-    if (accountWithEmailOrNim && !registeredAcc && !supabaseAuthed) {
-        showAlert("Password salah untuk akun tersebut. Silakan coba lagi.", "Login Gagal");
+    if (!registeredAcc) {
+        showAlert("Email belum terdaftar atau Password salah.\n\nJika belum memiliki akun, silakan klik '+ Buat Akun Baru' terlebih dahulu.", "Login Gagal");
         return false;
     }
 
+    // Hubungkan otomatis dengan pengajuan & sertifikat peserta (berdasarkan email / NIM / nama)
+    const matchedApp = state.applications.find(a =>
+        (a.email && a.email.toLowerCase() === registeredAcc.email.toLowerCase()) ||
+        (registeredAcc.nim && a.applicant_id_number === registeredAcc.nim)
+    );
+
     state.currentUser = {
         role: 'peserta',
-        name: registeredAcc ? registeredAcc.name : nama,
-        identifier: registeredAcc ? registeredAcc.nim : nim,
-        email: registeredAcc ? registeredAcc.email : email,
+        name: registeredAcc.name,
+        identifier: registeredAcc.nim,
+        email: registeredAcc.email,
         regNo: matchedApp ? matchedApp.registration_number : '-',
-        institution: registeredAcc ? registeredAcc.institution : (matchedApp ? matchedApp.institution : 'Perguruan Tinggi Terdaftar'),
-        major: registeredAcc ? registeredAcc.major : (matchedApp ? matchedApp.major : 'Peserta Magang / Riset'),
+        institution: registeredAcc.institution,
+        major: matchedApp ? matchedApp.major : 'Peserta Magang / Riset',
         status: matchedApp ? matchedApp.status : 'aktif'
     };
     state.save();
     updateAuthNavbarUI();
+    prefillApplicationForms();
+    renderCertificatesList();
     return true;
 }
 
 async function handleGatePesertaLogin(e) {
     e.preventDefault();
-    const nama = document.getElementById('gate-peserta-nama').value.trim();
-    const nim = document.getElementById('gate-peserta-nim').value.trim();
     const email = document.getElementById('gate-peserta-email').value.trim();
     const pass = document.getElementById('gate-peserta-pass').value.trim();
 
-    const ok = await processPesertaAuth(nama, nim, email, pass);
+    const ok = await processPesertaAuth(email, pass);
     if (!ok) return;
 
     document.getElementById('auth-gate-screen').classList.add('hidden');
@@ -1467,12 +1585,10 @@ function switchLoginRole(role) {
 
 async function handlePesertaLogin(e) {
     e.preventDefault();
-    const nama = document.getElementById('login-peserta-nama').value.trim();
-    const nim = document.getElementById('login-peserta-id').value.trim();
     const email = document.getElementById('login-peserta-email').value.trim();
     const pass = document.getElementById('login-peserta-pass').value.trim();
 
-    const ok = await processPesertaAuth(nama, nim, email, pass);
+    const ok = await processPesertaAuth(email, pass);
     if (!ok) return;
 
     closeLoginModal();
@@ -1564,6 +1680,33 @@ function renderPesertaDashboardHeader() {
     const metaEl = document.getElementById('peserta-dash-meta');
     if (nameEl) nameEl.innerText = state.currentUser.name;
     if (metaEl) metaEl.innerText = `NIM: ${state.currentUser.identifier} • ${state.currentUser.institution} • ${state.currentUser.major}`;
+}
+
+function openMyCertificate() {
+    if (!state.currentUser || state.currentUser.role !== 'peserta') {
+        openCertificateModal('MAG-2026-00125');
+        return;
+    }
+    const uEmail = (state.currentUser.email || '').toLowerCase();
+    const uId = (state.currentUser.identifier || '').toLowerCase();
+    const uName = (state.currentUser.name || '').toLowerCase();
+
+    const myCert = state.certificates.find(c => {
+        const app = state.applications.find(a => a.registration_number === c.registration_number);
+        const cEmail = (c.email || app?.email || '').toLowerCase();
+        const cId = (c.applicant_id_number || app?.applicant_id_number || '').toLowerCase();
+        const cName = (c.applicant_name || app?.applicant_name || '').toLowerCase();
+        return (uEmail && cEmail && cEmail === uEmail) ||
+               (uId && cId && cId === uId) ||
+               (uName && cName && cName === uName);
+    });
+
+    if (!myCert) {
+        showAlert("Sertifikat Anda belum diterbitkan. Penilaian dan penerbitan sertifikat hanya dilakukan oleh Admin setelah masa magang/riset selesai.", "Sertifikat Belum Tersedia");
+        return;
+    }
+
+    openCertificateModal(myCert.registration_number);
 }
 
 // --- CRUD Unit / Bidang oleh Admin ---
