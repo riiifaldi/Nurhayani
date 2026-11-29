@@ -444,15 +444,12 @@ function populateUnitDropdowns() {
     if (!sel) return;
     const currentVal = sel.value;
     sel.innerHTML = '';
-    if (state.units.length === 0) {
-        const opt = document.createElement('option');
-        opt.value = "";
-        opt.textContent = "Belum ada unit tersedia (Menunggu Admin)";
-        opt.disabled = true;
-        opt.selected = true;
-        sel.appendChild(opt);
-        return;
-    }
+
+    const defaultOpt = document.createElement('option');
+    defaultOpt.value = "";
+    defaultOpt.textContent = "-- Pilih Unit / Bidang Kerja (Opsional) --";
+    sel.appendChild(defaultOpt);
+
     state.units.forEach(u => {
         const opt = document.createElement('option');
         opt.value = u.name;
@@ -488,7 +485,7 @@ function handleMagangSubmit(e) {
     const fakultas = document.getElementById('m-fakultas').value.trim();
     const prodi = document.getElementById('m-prodi').value.trim();
     const hp = document.getElementById('m-hp').value.trim();
-    const unit = document.getElementById('form-magang-unit').value;
+    const unit = document.getElementById('form-magang-unit').value || 'Ditentukan oleh Disnakertrans';
     const startDate = document.getElementById('m-start-date').value;
     const endDate = document.getElementById('m-end-date').value;
     const jumlah = parseInt(document.getElementById('m-jumlah').value) || 1;
@@ -566,7 +563,7 @@ function handleRisetSubmit(e) {
     const prodi = document.getElementById('r-prodi').value.trim();
     const hp = document.getElementById('r-hp').value.trim();
     const judul = document.getElementById('r-judul').value.trim();
-    const unit = document.getElementById('r-unit').value;
+    const unit = document.getElementById('r-unit').value || 'Ditentukan oleh Disnakertrans';
     const startDate = document.getElementById('r-start-date').value;
     const endDate = document.getElementById('r-end-date').value;
 
